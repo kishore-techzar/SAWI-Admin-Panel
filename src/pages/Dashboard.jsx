@@ -17,6 +17,7 @@ import CategoryDonutChart from './dashboard/components/CategoryDonutChart';
 import NeedsAttentionCard from './dashboard/components/NeedsAttentionCard';
 import RecentActivityCard from './dashboard/components/RecentActivityCard';
 import NewestMembersCard from './dashboard/components/NewestMembersCard';
+import { LogoutModal } from '../components/LogoutModal';
 
 const pageMetadata = {
     'Dashboard': {
@@ -66,6 +67,7 @@ export default function Dashboard() {
     const [activeNavItem, setActiveNavItem] = useState('Dashboard');
     const [dateRange, setDateRange] = useState('Last 30 Days');
     const [isDateMenuOpen, setIsDateMenuOpen] = useState(false);
+    const [showLogoutModal, setShowLogoutModal] = useState(false);
 
     const dateRangeOptions = [
         'Today',
@@ -81,6 +83,14 @@ export default function Dashboard() {
         description: `Manage and view ${activeNavItem.toLowerCase()} on SAWI platform`,
     };
 
+    const handleNavSelect = (item) => {
+        if (item === 'Logout') {
+            setShowLogoutModal(true);
+        } else {
+            setActiveNavItem(item);
+        }
+    };
+
     return (
         <div className="min-h-screen bg-[#000000] text-slate-100 font-sans selection:bg-[#46050D] selection:text-white flex overflow-x-hidden relative">
             {/* Background ambient lighting effects based on #46050D */}
@@ -92,7 +102,8 @@ export default function Dashboard() {
                 isOpen={sidebarOpen}
                 onClose={() => setSidebarOpen(false)}
                 activeItem={activeNavItem}
-                setActiveItem={setActiveNavItem}
+                setActiveItem={handleNavSelect}
+                onLogoutClick={() => setShowLogoutModal(true)}
             />
 
             {/* Main Content Layout */}
@@ -102,6 +113,7 @@ export default function Dashboard() {
                     onMenuClick={() => setSidebarOpen(true)}
                     title={currentMeta.title}
                     description={currentMeta.description}
+                    onLogoutClick={() => setShowLogoutModal(true)}
                 />
 
                 {/* Dashboard View Body */}
@@ -111,7 +123,7 @@ export default function Dashboard() {
                         <div className="relative self-start sm:self-auto">
                             <button
                                 onClick={() => setIsDateMenuOpen(!isDateMenuOpen)}
-                                className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#160205] border border-[#33040a] hover:border-[#520710] hover:bg-[#200306] text-xs font-semibold text-white transition-all duration-200 shadow-md active:scale-95"
+                                className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#160205] border border-[#33040a] hover:border-[#520710] hover:bg-[#200306] text-xs font-semibold text-white transition-all duration-200 shadow-md active:scale-95 cursor-pointer"
                             >
                                 <Calendar className="w-3.5 h-3.5 text-stone-300" />
                                 <span>{dateRange}</span>
@@ -131,7 +143,7 @@ export default function Dashboard() {
                                                 setDateRange(opt);
                                                 setIsDateMenuOpen(false);
                                             }}
-                                            className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 ${dateRange === opt
+                                            className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${dateRange === opt
                                                 ? 'bg-[#46050D] text-white font-semibold border border-[#6b0915]'
                                                 : 'text-stone-300 hover:text-white hover:bg-[#220306]'
                                                 }`}
@@ -185,11 +197,9 @@ export default function Dashboard() {
                                     trendLabel="Needs Review"
                                     isPositive={false}
                                 />
-
                             </section>
 
                             <section className="grid grid-cols-1 xl:grid-cols-12 items-stretch gap-5 sm:gap-6">
-
                                 {/* Marketplace Performance */}
                                 <div className="xl:col-span-7 min-w-0">
                                     <MarketplaceChart />
@@ -199,7 +209,6 @@ export default function Dashboard() {
                                 <div className="xl:col-span-5 min-w-0">
                                     <CategoryDonutChart />
                                 </div>
-
                             </section>
 
                             {/* 3. Bottom Actionable Cards Grid (3 Columns) */}
@@ -228,14 +237,10 @@ export default function Dashboard() {
                                 <p className="text-sm text-stone-400 mb-6">
                                     {currentMeta.description}
                                 </p>
-                                {/* <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1e0307] border border-[#3d050c] text-xs text-stone-300 mb-6">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                                    <span>{activeNavItem} view active</span>
-                                </div> */}
                                 <div>
                                     <button
                                         onClick={() => setActiveNavItem('Dashboard')}
-                                        className="px-5 py-2.5 rounded-xl bg-[#46050D] hover:bg-[#600713] text-white text-xs font-semibold shadow-md shadow-[#46050D]/40 border border-[#700a16] transition-all duration-200 active:scale-95"
+                                        className="px-5 py-2.5 rounded-xl bg-[#46050D] hover:bg-[#600713] text-white text-xs font-semibold shadow-md shadow-[#46050D]/40 border border-[#700a16] transition-all duration-200 active:scale-95 cursor-pointer"
                                     >
                                         Back to Dashboard
                                     </button>
@@ -245,6 +250,12 @@ export default function Dashboard() {
                     )}
                 </main>
             </div>
+
+            {/* Reusable Logout Confirmation Modal */}
+            <LogoutModal
+                isOpen={showLogoutModal}
+                onClose={() => setShowLogoutModal(false)}
+            />
         </div>
     );
 }

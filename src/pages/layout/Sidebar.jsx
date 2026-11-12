@@ -10,7 +10,10 @@ import {
     X,
 } from 'lucide-react';
 
-export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', setActiveItem }) {
+import { useAuth } from '../../context/AuthContext';
+
+export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', setActiveItem, onLogoutClick }) {
+    const { user } = useAuth();
     const handleNavClick = (name) => {
         if (setActiveItem) setActiveItem(name);
         if (onClose && window.innerWidth < 1024) {
@@ -113,19 +116,27 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
                 </div>
 
                 <div className="p-3 border-t border-[#260307] bg-[#090103]">
-                    <div className="flex items-center justify-between p-2 rounded-xl hover:bg-[#1a0205] transition-all duration-200 cursor-pointer group">
+                    <div 
+                        onClick={onLogoutClick}
+                        className="flex items-center justify-between p-2 rounded-xl hover:bg-[#1a0205] transition-all duration-200 cursor-pointer group"
+                    >
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="w-9 h-9 rounded-full bg-[#46050D]/50 border border-[#660813] flex items-center justify-center flex-shrink-0 text-white text-xs font-bold shadow-inner group-hover:scale-105 transition-transform">
                                 <Users className="w-4 h-4 text-stone-200" />
                             </div>
                             <div className="truncate">
-                                <p className="text-xs font-bold text-white truncate">Admin</p>
-                                <p className="text-[10px] text-stone-400 truncate">admin@sawi.in</p>
+                                <p className="text-xs font-bold text-white truncate">{user?.name || 'Admin'}</p>
+                                <p className="text-[10px] text-stone-400 truncate">{user?.email || 'admin@sawi.ae'}</p>
                             </div>
                         </div>
                         <button
+                            type="button"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (onLogoutClick) onLogoutClick();
+                            }}
                             title="Logout"
-                            className="p-1.5 text-stone-400 hover:text-white hover:bg-[#46050D]/40 rounded-lg transition-colors"
+                            className="p-1.5 text-stone-400 hover:text-white hover:bg-[#46050D]/40 rounded-lg transition-colors cursor-pointer"
                         >
                             <LogOut className="w-4 h-4" />
                         </button>
