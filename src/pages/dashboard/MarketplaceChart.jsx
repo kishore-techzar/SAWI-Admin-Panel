@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { BarChart2 } from 'lucide-react';
 
 export default function MarketplaceChart() {
     const [activeRange, setActiveRange] = useState('30D');
     const [hoveredIndex, setHoveredIndex] = useState(null);
 
-    // Data sets for 7D, 30D, 90D
+    const CHART_COLORS = {
+        users: '#EECF8F',
+        posts: '#8b0e1e',
+    };
+
     const datasets = {
         '7D': {
             labels: ['Nov 24', 'Nov 25', 'Nov 26', 'Nov 27', 'Nov 28', 'Nov 29', 'Nov 30'],
@@ -36,7 +40,16 @@ export default function MarketplaceChart() {
     const innerWidth = chartWidth - paddingLeft - paddingRight;
     const innerHeight = chartHeight - paddingTop - paddingBottom;
 
-    // Coordinate mapping helper
+    const [animateChart, setAnimateChart] = useState(false);
+
+    useEffect(() => {
+        const timer = requestAnimationFrame(() => {
+            setAnimateChart(true);
+        });
+
+        return () => cancelAnimationFrame(timer);
+    }, []);
+
     const getCoordinates = (values) => {
         const step = innerWidth / (values.length - 1);
         return values.map((val, i) => {
@@ -49,7 +62,6 @@ export default function MarketplaceChart() {
     const userCoords = getCoordinates(currentData.users);
     const postCoords = getCoordinates(currentData.posts);
 
-    // Generate smooth cubic bezier SVG path string
     const createSmoothPath = (points) => {
         if (!points.length) return '';
         let d = `M ${points[0].x} ${points[0].y}`;
@@ -72,7 +84,6 @@ export default function MarketplaceChart() {
     const userLinePath = createSmoothPath(userCoords);
     const postLinePath = createSmoothPath(postCoords);
 
-    // Area paths closing at bottom
     const userAreaPath = `${userLinePath} L ${userCoords[userCoords.length - 1].x} ${paddingTop + innerHeight
         } L ${userCoords[0].x} ${paddingTop + innerHeight} Z`;
 
@@ -88,18 +99,13 @@ export default function MarketplaceChart() {
     ];
 
     return (
-        <div className=" h-full rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:border-[#46050D] hover:shadow-xl hover:shadow-[#46050D]/15">
-            <div className="absolute top-0 right-1/4 w-48 h-48 bg-[#46050D]/20 rounded-full blur-3xl pointer-events-none animate-ambient-glow" />
+        <div className=" h-full rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:border-[#eecf8f40] hover:shadow-xl hover:shadow-[var(--brand-primary)]/15">
+            <div className="absolute top-0 right-1/4 w-48 h-48 bg-[var(--brand-primary)]/20 rounded-full blur-3xl pointer-events-none animate-ambient-glow" />
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 relative z-10">
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#46050D] to-[#250307] flex items-center justify-center p-0.5 shadow-md border border-[#5c0812] transition-transform duration-200 hover:scale-105">
-                        <div className="w-full h-full rounded-[10px] bg-[#180205] flex items-center justify-center">
-                            <BarChart2 className="w-4 h-4 text-stone-200" />
-                        </div>
-                    </div>
                     <div>
-                        <h2 className="text-[18px] font-medium text-white tracking-wide">
+                        <h2 className="text-[18px] font-medium text-white">
                             Marketplace Performance
                         </h2>
                         <p className="text-[12px]">
@@ -118,7 +124,7 @@ export default function MarketplaceChart() {
                                     setHoveredIndex(null);
                                 }}
                                 className={`px-3 py-1 rounded-md transition-all duration-200 ${activeRange === range
-                                    ? 'bg-[#46050D] text-white shadow-sm border border-[#660813]'
+                                    ? 'bg-[var(--brand-primary)] text-white shadow-sm border border-[#660813]'
                                     : 'text-stone-400 hover:text-white hover:bg-[#250308]'
                                     }`}
                             >
@@ -128,14 +134,23 @@ export default function MarketplaceChart() {
                     </div>
 
                     <div className="flex items-center gap-4 text-xs font-medium text-stone-300">
-                        <div className="flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors">
-                            <span className="w-2.5 h-2.5 rounded-full bg-[#8b0e1e] border border-[#a81326] shadow-sm shadow-[#46050D]" />
-                            <span className="text-[11px]">Users</span>
+
+                        <div className="flex items-center gap-1.5">
+                            <span
+                                className="w-2.5 h-2.5 rounded-full"
+                                style={{ backgroundColor: CHART_COLORS.users }}
+                            />
+                            <span className="text-[11px] text-stone-300">Users</span>
                         </div>
-                        <div className="flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors">
-                            <span className="w-2.5 h-2.5 rounded-full bg-[#d65a6b] border border-[#e87a8a] shadow-sm" />
-                            <span className="text-[11px]">Posts</span>
+
+                        <div className="flex items-center gap-1.5">
+                            <span
+                                className="w-2.5 h-2.5 rounded-full"
+                                style={{ backgroundColor: CHART_COLORS.posts }}
+                            />
+                            <span className="text-[11px] text-stone-300">Posts</span>
                         </div>
+
                     </div>
                 </div>
             </div>
@@ -147,11 +162,33 @@ export default function MarketplaceChart() {
                     preserveAspectRatio="none"
                 >
                     <defs>
-                        {/* Users gradient fill based on #46050D */}
+                        <style>
+                            {`
+        .chart-line {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            transition: stroke-dashoffset 1.8s ease-in-out;
+        }
+
+        .chart-line.animate {
+            stroke-dashoffset: 0;
+        }
+
+        .chart-area {
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out 0.8s;
+        }
+
+        .chart-area.animate {
+            opacity: 1;
+        }
+    `}
+                        </style>
+                        {/* Users gradient fill based on var(--brand-primary) */}
                         <linearGradient id="userGradient" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#46050D" stopOpacity="0.45" />
-                            <stop offset="70%" stopColor="#46050D" stopOpacity="0.10" />
-                            <stop offset="100%" stopColor="#46050D" stopOpacity="0" />
+                            <stop offset="0%" stopColor="var(--brand-primary)" stopOpacity="0.45" />
+                            <stop offset="70%" stopColor="var(--brand-primary)" stopOpacity="0.10" />
+                            <stop offset="100%" stopColor="var(--brand-primary)" stopOpacity="0" />
                         </linearGradient>
 
                         {/* Posts gradient fill */}
@@ -194,29 +231,39 @@ export default function MarketplaceChart() {
                         );
                     })}
 
-                    {/* Area under curves */}
-                    <path d={userAreaPath} fill="url(#userGradient)" className="transition-all duration-500" />
-                    <path d={postAreaPath} fill="url(#postGradient)" className="transition-all duration-500" />
+                    {/* back shadow path */}
 
-                    {/* Stroke curves */}
+                    {/* <path
+                        d={userAreaPath}
+                        fill="url(#userGradient)"
+                        className={`chart-area ${animateChart ? 'animate' : ''}`}
+                    />
+
+                    <path
+                        d={postAreaPath}
+                        fill="url(#postGradient)"
+                        className={`chart-area ${animateChart ? 'animate' : ''}`}
+                    /> */}
+
                     <path
                         d={userLinePath}
                         fill="none"
-                        stroke="#8b0e1e"
-                        strokeWidth="2.5"
+                        stroke={CHART_COLORS.users}
+                        strokeWidth="1.5"
                         strokeLinecap="round"
-                        className="transition-all duration-500"
+                        className={`chart-line ${animateChart ? 'animate' : ''}`}
+                        pathLength="1000"
                     />
                     <path
                         d={postLinePath}
                         fill="none"
-                        stroke="#d65a6b"
-                        strokeWidth="2.5"
+                        stroke={CHART_COLORS.posts}
+                        strokeWidth="1.5"
                         strokeLinecap="round"
-                        className="transition-all duration-500"
+                        className={`chart-line ${animateChart ? 'animate' : ''}`}
+                        pathLength="1000"
                     />
 
-                    {/* Hover guideline */}
                     {hoveredIndex !== null && (
                         <line
                             x1={userCoords[hoveredIndex].x}
@@ -243,7 +290,7 @@ export default function MarketplaceChart() {
                                     cx={pt.x}
                                     cy={pt.y}
                                     r="10"
-                                    fill="#46050D"
+                                    fill="var(--brand-primary)"
                                     opacity="0.4"
                                     className="animate-pulse"
                                 />
@@ -253,7 +300,7 @@ export default function MarketplaceChart() {
                                 cy={pt.y}
                                 r={hoveredIndex === idx ? 6 : 4}
                                 fill="#ffffff"
-                                stroke="#8b0e1e"
+                                stroke={CHART_COLORS.users}
                                 strokeWidth={hoveredIndex === idx ? 3.5 : 2.5}
                                 className="transition-all duration-200"
                             />
@@ -283,7 +330,7 @@ export default function MarketplaceChart() {
                                 cy={pt.y}
                                 r={hoveredIndex === idx ? 6 : 4}
                                 fill="#ffffff"
-                                stroke="#d65a6b"
+                                stroke={CHART_COLORS.posts}
                                 strokeWidth={hoveredIndex === idx ? 3.5 : 2.5}
                                 className="transition-all duration-200"
                             />
@@ -323,12 +370,12 @@ export default function MarketplaceChart() {
                             {currentData.labels[hoveredIndex]}
                         </p>
                         <div className="flex items-center gap-2 text-[11px] text-white">
-                            <span className="w-2 h-2 rounded-full bg-[#8b0e1e]" />
+                            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: CHART_COLORS.users }} />
                             <span className="text-stone-400">Users:</span>
                             <span className="font-bold">{currentData.users[hoveredIndex].toLocaleString()}</span>
                         </div>
                         <div className="flex items-center gap-2 text-[11px] text-white mt-0.5">
-                            <span className="w-2 h-2 rounded-full bg-[#d65a6b]" />
+                            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: CHART_COLORS.posts }} />
                             <span className="text-stone-400">Posts:</span>
                             <span className="font-bold">{currentData.posts[hoveredIndex].toLocaleString()}</span>
                         </div>

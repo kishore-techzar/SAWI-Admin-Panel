@@ -1,8 +1,17 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { LayoutGrid, Car, Smartphone, Shirt, Home, MoreHorizontal } from 'lucide-react';
 
 export default function CategoryDonutChart() {
     const [hoveredCategory, setHoveredCategory] = useState(null);
+    const [isAnimated, setIsAnimated] = useState(false);
+
+    useEffect(() => {
+        const frame = requestAnimationFrame(() => {
+            setIsAnimated(true);
+        });
+
+        return () => cancelAnimationFrame(frame);
+    }, []);
 
     const categories = [
         {
@@ -11,8 +20,8 @@ export default function CategoryDonutChart() {
             percentage: '28.5%',
             pctNum: 28.5,
             icon: Car,
-            color: '#8c0e1e', // Rich crimson-wine
-            count: 2537,
+            color: '#8c0e1e',
+            count: 916,
         },
         {
             id: 'mobiles',
@@ -20,8 +29,8 @@ export default function CategoryDonutChart() {
             percentage: '22.3%',
             pctNum: 22.3,
             icon: Smartphone,
-            color: '#6b0a16', // Deep wine
-            count: 1985,
+            color: '#6b0a16',
+            count: 717,
         },
         {
             id: 'fashion',
@@ -29,8 +38,8 @@ export default function CategoryDonutChart() {
             percentage: '18.7%',
             pctNum: 18.7,
             icon: Shirt,
-            color: '#b32438', // Vibrant ruby red (no pink)
-            count: 1665,
+            color: '#b32438',
+            count: 601,
         },
         {
             id: 'home',
@@ -38,8 +47,8 @@ export default function CategoryDonutChart() {
             percentage: '15.6%',
             pctNum: 15.6,
             icon: Home,
-            color: '#46050D', // Exact Brand Color #46050D
-            count: 1389,
+            color: '#46050D',
+            count: 501,
         },
         {
             id: 'others',
@@ -47,8 +56,8 @@ export default function CategoryDonutChart() {
             percentage: '14.9%',
             pctNum: 14.9,
             icon: MoreHorizontal,
-            color: '#280308', // Darkest obsidian wine
-            count: 1326,
+            color: '#280308',
+            count: 479,
         },
     ];
 
@@ -70,45 +79,42 @@ export default function CategoryDonutChart() {
     });
 
     return (
-        <div className="h-full rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:border-[#46050D] hover:shadow-xl hover:shadow-[#46050D]/15">
+        <div className="h-full rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300  hover:border-[#eecf8f40]
+        ] hover:shadow-xl hover:shadow-[var(--brand-primary)]/15 ">
             {/* Ambient glow in #46050D */}
-            <div className="absolute top-1/2 right-0 w-40 h-40 bg-[#46050D]/25 rounded-full blur-3xl pointer-events-none animate-ambient-glow" />
+            <div className="absolute top-1/2 right-0 w-40 h-40 bg-[var(--brand-primary)]/25 rounded-full blur-3xl pointer-events-none animate-ambient-glow" />
 
             {/* Header with animated live pulse dot */}
             <div className="flex items-center justify-between mb-6 relative z-10">
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#46050D] to-[#250307] flex items-center justify-center p-0.5 shadow-md border border-[#5c0812] transition-transform duration-200 hover:scale-105">
+                    {/* <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--brand-primary)] to-[#250307] flex items-center justify-center p-0.5 shadow-md border border-[#5c0812] transition-transform duration-200 hover:scale-105">
                         <div className="w-full h-full rounded-[10px] bg-[#180205] flex items-center justify-center">
                             <LayoutGrid className="w-4 h-4 text-stone-200" />
                         </div>
-                    </div>
+                    </div> */}
                     <div>
                         <div className="flex items-center gap-2">
-                            <h2 className="text-[18px] sm:text-l font-bold text-white tracking-wide">
+                            <h2 className="text-[18px] font-medium text-white">
                                 Live Posts by Category
                             </h2>
                             <span className="relative flex h-2 w-2">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                                {/* <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" /> */}
                             </span>
                         </div>
                         <p className="text-[12px]">
-                            Category distribution
+                            Currently active listings
                         </p>
                     </div>
                 </div>
             </div>
 
-            {/* Donut and Legend grid */}
             <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-6 my-auto relative z-10">
-                {/* Left: SVG Donut Chart */}
                 <div className="sm:col-span-6 flex justify-center items-center relative">
                     <div className="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center group">
                         <svg
                             className="w-full h-full transform -rotate-90 overflow-visible"
                             viewBox="0 0 160 160"
                         >
-                            {/* Subtle background track */}
                             <circle
                                 cx="80"
                                 cy="80"
@@ -117,9 +123,54 @@ export default function CategoryDonutChart() {
                                 stroke="#1d0307"
                                 strokeWidth="20"
                             />
+                            {segments.map((seg, index) => {
+                                const isHovered = hoveredCategory === seg.id;
 
-                            {/* Segments with smooth transition */}
-                            {segments.map((seg) => {
+                                return (
+                                    <circle
+                                        key={seg.id}
+                                        cx="80"
+                                        cy="80"
+                                        r={radius}
+                                        fill="none"
+                                        stroke={seg.color}
+                                        strokeWidth={isHovered ? '24' : '20'}
+
+                                        // Initial empty state -> animated full segment
+                                        strokeDasharray={
+                                            isAnimated
+                                                ? seg.strokeDasharray
+                                                : `0 ${circumference}`
+                                        }
+
+                                        strokeDashoffset={seg.strokeDashoffset}
+
+                                        className="cursor-pointer"
+
+                                        style={{
+                                            filter: isHovered
+                                                ? `drop-shadow(0 0 6px ${seg.color})`
+                                                : 'none',
+
+                                            transition: `
+                    stroke-dasharray 1200ms cubic-bezier(0.22, 1, 0.36, 1),
+                    stroke-width 300ms ease,
+                    filter 300ms ease
+                `,
+
+                                            transitionDelay: isAnimated
+                                                ? `${index * 120}ms`
+                                                : '0ms',
+                                        }}
+
+                                        onMouseEnter={() => setHoveredCategory(seg.id)}
+                                        onMouseLeave={() => setHoveredCategory(null)}
+                                    />
+                                );
+                            })}
+
+                            {/* Without animation */}
+                            {/* {segments.map((seg) => {
                                 const isHovered = hoveredCategory === seg.id;
                                 return (
                                     <circle
@@ -140,15 +191,14 @@ export default function CategoryDonutChart() {
                                         onMouseLeave={() => setHoveredCategory(null)}
                                     />
                                 );
-                            })}
+                            })} */}
                         </svg>
 
-                        {/* Inner Content with scale animation */}
                         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center transition-all duration-200">
                             <span className="text-2xl font-bold text-white tracking-tight transition-transform duration-200 group-hover:scale-105">
                                 {hoveredCategory
                                     ? categories.find((c) => c.id === hoveredCategory)?.count.toLocaleString()
-                                    : '8,902'}
+                                    : '1,420'}
                             </span>
                             <span className="text-[11px] text-stone-400 font-medium mt-0.5">
                                 {hoveredCategory
@@ -159,10 +209,9 @@ export default function CategoryDonutChart() {
                     </div>
                 </div>
 
-                {/* Right: Legend Breakdown List */}
                 <div className="sm:col-span-6 space-y-2.5">
                     {categories.map((cat) => {
-                        const Icon = cat.icon;
+                        // const Icon = cat.icon;
                         const isHovered = hoveredCategory === cat.id;
 
                         return (
@@ -171,7 +220,7 @@ export default function CategoryDonutChart() {
                                 onMouseEnter={() => setHoveredCategory(cat.id)}
                                 onMouseLeave={() => setHoveredCategory(null)}
                                 className={`flex items-center justify-between p-2 rounded-xl transition-all duration-200 cursor-pointer ${isHovered
-                                    ? 'bg-[#220307] translate-x-1.5 border border-[#46050D]/60 shadow-sm'
+                                    ? 'bg-[#220307] translate-x-1.5 border border-[var(--brand-primary)]/60 shadow-sm'
                                     : 'hover:bg-[#1a0205] border border-transparent'
                                     }`}
                             >
@@ -183,10 +232,10 @@ export default function CategoryDonutChart() {
                                             transform: isHovered ? 'scale(1.3)' : 'scale(1)',
                                         }}
                                     />
-                                    <Icon
+                                    {/* <Icon
                                         className={`w-3.5 h-3.5 transition-colors ${isHovered ? 'text-white' : 'text-stone-400'
                                             }`}
-                                    />
+                                    /> */}
                                     <span
                                         className={`text-xs truncate transition-colors ${isHovered ? 'text-white font-semibold' : 'text-stone-300 font-medium'
                                             }`}

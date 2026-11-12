@@ -11,12 +11,12 @@ import {
 } from 'lucide-react';
 import Sidebar from './layout/Sidebar';
 import Header from './layout/Header';
-import StatCard from './dashboard/components/StatCard';
-import MarketplaceChart from './dashboard/components/MarketplaceChart';
-import CategoryDonutChart from './dashboard/components/CategoryDonutChart';
-import NeedsAttentionCard from './dashboard/components/NeedsAttentionCard';
-import RecentActivityCard from './dashboard/components/RecentActivityCard';
-import NewestMembersCard from './dashboard/components/NewestMembersCard';
+import StatCard from './dashboard/StatCard';
+import MarketplaceChart from './dashboard/MarketplaceChart';
+import CategoryDonutChart from './dashboard/CategoryDonutChart';
+import NeedsAttentionCard from './dashboard/NeedsAttentionCard';
+import RecentActivityCard from './dashboard/RecentActivityCard';
+import NewestMembersCard from './dashboard/NewestMembersCard';
 import { LogoutModal } from '../components/LogoutModal';
 
 const pageMetadata = {
@@ -117,9 +117,9 @@ export default function Dashboard() {
                 />
 
                 {/* Dashboard View Body */}
-                <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1600px] w-full mx-auto">
+                <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 w-full mx-auto">
                     {/* Top Action Bar with Date Range Selector */}
-                    <div className="flex items-center justify-end">
+                    {/* <div className="flex items-center justify-end"z>
                         <div className="relative self-start sm:self-auto">
                             <button
                                 onClick={() => setIsDateMenuOpen(!isDateMenuOpen)}
@@ -133,7 +133,6 @@ export default function Dashboard() {
                                 />
                             </button>
 
-                            {/* Date Menu Popup */}
                             {isDateMenuOpen && (
                                 <div className="absolute right-0 mt-2 w-44 rounded-xl bg-[#140205] border border-[#46050D]/70 shadow-2xl p-1.5 z-40 transition-all duration-200 animate-in fade-in zoom-in-95">
                                     {dateRangeOptions.map((opt) => (
@@ -154,7 +153,7 @@ export default function Dashboard() {
                                 </div>
                             )}
                         </div>
-                    </div>
+                    </div> */}
 
                     {/* Section Switcher: Dashboard View vs Other Sections */}
                     {activeNavItem === 'Dashboard' ? (

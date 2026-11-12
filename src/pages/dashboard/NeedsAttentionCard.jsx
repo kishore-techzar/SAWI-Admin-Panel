@@ -1,60 +1,31 @@
 import { Bell, Flag, Shield, ChevronRight, ArrowRight } from 'lucide-react';
 
 export default function NeedsAttentionCard() {
-    // const items = [
-    //     {
-    //         id: 1,
-    //         title: '3 Reported Posts',
-    //         description: 'Require review and action',
-    //         icon: Flag,
-    //         iconBg: 'bg-[#46050D]/40 border-[#6b0915] text-red-400',
-    //     },
-    //     {
-    //         id: 2,
-    //         title: '2 User Reports',
-    //         description: 'Inappropriate behavior',
-    //         icon: Shield,
-    //         iconBg: 'bg-sky-950/40 border-sky-600/30 text-sky-400',
-    //     },
-    //     // {
-    //     //     id: 2,
-    //     //     title: '5 Posts Pending Approval',
-    //     //     description: 'New posts waiting for approval',
-    //     //     icon: Clock,
-    //     //     iconBg: 'bg-amber-950/40 border-amber-600/30 text-amber-400',
-    //     // },
-
-    // ];
-
     const items = [
         {
             id: 1,
             title: 'Reported posts',
             count: 5,
             icon: Flag,
-            iconBg: 'bg-[#46050D]/40 border-[#6b0915] text-red-400',
+            iconBg: 'bg-[var(--brand-primary)]/40 border-[#6b0915] text-red-400',
         },
         {
             id: 2,
             title: 'Reported comments',
             count: 4,
             icon: Flag,
-            iconBg: 'bg-[#46050D]/40 border-[#6b0915] text-red-400',
+            iconBg: 'bg-[var(--brand-primary)]/40 border-[#6b0915] text-red-400',
         },
     ];
 
     return (
-        <div className="rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col relative overflow-hidden transition-all duration-300 hover:border-[#46050D] hover:shadow-xl hover:shadow-[#46050D]/15 group">
-            {/* Background glow in #46050D */}
-            <div className="absolute -top-10 -left-10 w-28 h-28 bg-[#46050D]/30 rounded-full blur-2xl pointer-events-none group-hover:bg-[#46050D]/50 transition-all duration-300" />
+        <div className="rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col relative overflow-hidden transition-all duration-300  hover:border-[#eecf8f40] hover:shadow-xl hover:shadow-[var(--brand-primary)]/15 group">
+            <div className="absolute -top-10 -left-10 w-28 h-28 bg-[var(--brand-primary)]/30 rounded-full blur-2xl pointer-events-none group-hover:bg-[var(--brand-primary)]/50 transition-all duration-300" />
 
             {/* Header */}
-            <div className="flex items-center justify-between gap-3 mb-5 relative z-10">
+            <div className="flex items-center justify-between gap-3 mb-3 pb-4 border-b border-[#ffffff14] relative z-10 cursor-pointer">
                 <div className="flex flex-col">
-                    {/* <div className="w-8 h-8 rounded-lg bg-[#46050D]/40 border border-[#5c0812] flex items-center justify-center text-stone-200 shadow-sm">
-                        <Bell className="w-4 h-4" />
-                    </div> */}
-                    <h3 className="text-[18px] font-medium text-white tracking-wide">
+                    <h3 className="text-[18px] font-medium text-white">
                         Needs Attention
                     </h3>
                     <p className="text-[12px]">

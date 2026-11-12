@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Bell, ChevronDown, Menu, User, Settings, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -12,6 +12,30 @@ export default function Header({
     const [showNotifications, setShowNotifications] = useState(false);
     const [showProfileMenu, setShowProfileMenu] = useState(false);
 
+    const notificationRef = useRef(null);
+    const profileRef = useRef(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (
+                notificationRef.current &&
+                !notificationRef.current.contains(event.target)
+            ) {
+                setShowNotifications(false);
+            }
+
+            if (profileRef.current && !profileRef.current.contains(event.target)) {
+                setShowProfileMenu(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
     const notifications = [
         { id: 1, title: 'New post flagged for spam', time: '5m ago', unread: true },
         { id: 2, title: 'High traffic alert on Electronics category', time: '20m ago', unread: true },
@@ -19,8 +43,7 @@ export default function Header({
     ];
 
     return (
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 py-5 px-4 sm:px-6 lg:px-8 bg-[#0d0204]/85 backdrop-blur-md border-b border-[#260307]">
-            {/* Left: Mobile menu toggle + Dynamic Title and Description */}
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 py-5 px-4 sm:px-6 lg:px-8 backdrop-blur-md border-b border-[#ffffff14]">
             <div className="flex items-center gap-3.5 flex-1 min-w-0">
                 <button
                     onClick={onMenuClick}
@@ -40,9 +63,8 @@ export default function Header({
                 </div>
             </div>
 
-            {/* Right: Notifications & Profile dropdown */}
             <div className="flex items-center gap-3 sm:gap-4 relative shrink-0">
-                <div className="relative">
+                <div className="relative" ref={notificationRef}>
                     <button
                         onClick={() => {
                             setShowNotifications(!showNotifications);
@@ -52,13 +74,13 @@ export default function Header({
                         aria-label="Notifications"
                     >
                         <Bell className="w-4 h-4 transition-transform" />
-                        <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#46050D] border border-[#6e0a15] text-[10px] text-white flex items-center justify-center font-bold shadow-md shadow-[#46050D]/60 animate-pulse">
+                        <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[var(--brand-primary)] border border-[#6e0a15] text-[10px] text-white flex items-center justify-center font-bold shadow-md shadow-[var(--brand-primary)]/60 animate-pulse">
                             3
                         </span>
                     </button>
 
                     {showNotifications && (
-                        <div className="absolute right-0 mt-3 w-80 rounded-2xl bg-[#140205] border border-[#46050D]/70 shadow-2xl p-4 z-50 transition-all duration-200 animate-in fade-in zoom-in-95">
+                        <div className="absolute right-0 mt-3 w-80 rounded-2xl bg-[#140205] border border-[var(--brand-primary)]/70 shadow-2xl p-4 z-50 transition-all duration-200 animate-in fade-in zoom-in-95">
                             <div className="flex items-center justify-between pb-3 border-b border-[#2d0409]">
                                 <h4 className="text-xs font-bold text-white uppercase tracking-wider">
                                     Notifications (3)
@@ -82,7 +104,7 @@ export default function Header({
                     )}
                 </div>
 
-                <div className="relative">
+                <div className="relative" ref={profileRef}>
                     <button
                         onClick={() => {
                             setShowProfileMenu(!showProfileMenu);
@@ -90,7 +112,7 @@ export default function Header({
                         }}
                         className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#180306] border border-[#38050c] hover:border-[#5c0812] hover:bg-[#250308] transition-all duration-200 cursor-pointer shadow-md group active:scale-95"
                     >
-                        <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#46050D] to-[#6d0916] border border-[#850e1d]/40 text-white flex items-center justify-center text-xs font-bold shadow-inner group-hover:scale-105 transition-transform duration-200">
+                        <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[var(--brand-primary)] to-[#6d0916] border border-[#850e1d]/40 text-white flex items-center justify-center text-xs font-bold shadow-inner group-hover:scale-105 transition-transform duration-200">
                             A
                         </div>
                         <span className="text-xs font-semibold text-stone-200 group-hover:text-white hidden sm:inline">
@@ -100,7 +122,7 @@ export default function Header({
                     </button>
 
                     {showProfileMenu && (
-                        <div className="absolute right-0 mt-3 w-52 rounded-2xl bg-[#140205] border border-[#46050D]/70 shadow-2xl p-2 z-50 transition-all duration-200 animate-in fade-in zoom-in-95">
+                        <div className="absolute right-0 mt-3 w-52 rounded-2xl bg-[#140205] border border-[var(--brand-primary)]/70 shadow-2xl p-2 z-50 transition-all duration-200 animate-in fade-in zoom-in-95">
                             <div className="px-3 py-2 border-b border-[#2d0409] mb-1">
                                 <p className="text-xs font-bold text-white">{user?.name || 'Super Admin'}</p>
                                 <p className="text-[10px] text-stone-400">{user?.email || 'admin@sawi.ae'}</p>
@@ -109,15 +131,15 @@ export default function Header({
                                 <User className="w-3.5 h-3.5 text-stone-400" />
                                 <span>My Profile</span>
                             </button>
-                            {/* <button className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-stone-300 hover:text-white hover:bg-[#250308] rounded-xl transition-all duration-150 hover:translate-x-1">
-                                <Settings className="w-3.5 h-3.5 text-stone-400" />
-                                <span>Account Settings</span>
-                            </button> */}
                             <div className="h-px bg-[#2d0409] my-1" />
                             <button
                                 onClick={() => {
                                     setShowProfileMenu(false);
-                                    if (onLogoutClick) onLogoutClick();
+                                    setShowNotifications(false);
+
+                                    if (onLogoutClick) {
+                                        onLogoutClick();
+                                    }
                                 }}
                                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-300 hover:text-white hover:bg-[#35040a] rounded-xl transition-all duration-150 font-medium hover:translate-x-1 cursor-pointer"
                             >

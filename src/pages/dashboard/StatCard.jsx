@@ -8,11 +8,11 @@ export default function StatCard({
     isPositive = true,
 }) {
     return (
-        <div className="relative overflow-hidden rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 shadow-lg shadow-black/50 hover:border-[#46050D] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#46050D]/20 group cursor-default">
+        <div className="relative overflow-hidden rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 shadow-lg shadow-black/50 hover:border-[#eecf8f40] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#46050D]/20 group cursor-default">
 
             {/* Watermark */}
             {WatermarkIcon && (
-                <div className="absolute -bottom-3 -right-3 text-[#46050D]/25 pointer-events-none transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3">
+                <div className="absolute -bottom-3 -right-3 text-[#ebce8d08] pointer-events-none transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3">
                     <WatermarkIcon className="w-24 h-24" strokeWidth={1.4} />
                 </div>
             )}
@@ -21,7 +21,7 @@ export default function StatCard({
 
                 <div className="flex flex-col min-w-0">
 
-                    <p className="text-xs font-medium text-stone-400 tracking-wide text-[#ACAEAF] capitalize">
+                    <p className="text-xs font-bold tracking-wide text-[#ACAEAF] uppercase">
                         {label}
                     </p>
 

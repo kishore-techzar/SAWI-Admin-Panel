@@ -14,6 +14,11 @@
     }
 
     html,
+    body {
+        letter-spacing: 0.6px;
+    }
+
+    html,
     body,
     #root {
         font-family: "Jost", sans-serif;
