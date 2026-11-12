@@ -1,1 +1,113 @@
 @import "tailwindcss";
+
+@theme {
+    --font-sans: "Jost", sans-serif;
+    --font-heading: "Outfit", sans-serif;
+}
+
+@layer base {
+    :root {
+        --brand-primary: #46050D;
+        --brand-light: #6a0914;
+        --brand-dark: #290308;
+        --brand-glow: rgba(70, 5, 13, 0.45);
+    }
+
+    html,
+    body,
+    #root {
+        font-family: "Jost", sans-serif;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: "Outfit", sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+        display: none;
+        /* width: 6px;
+        height: 6px; */
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #0d0204;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #36040a;
+        border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #46050D;
+    }
+}
+
+@keyframes ambientGlow {
+
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.55;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes pulseDot {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+
+    50% {
+        transform: scale(1.2);
+        opacity: 0.4;
+    }
+}
+
+@keyframes bellWiggle {
+
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+
+    20% {
+        transform: rotate(12deg);
+    }
+
+    40% {
+        transform: rotate(-10deg);
+    }
+
+    60% {
+        transform: rotate(8deg);
+    }
+
+    80% {
+        transform: rotate(-5deg);
+    }
+}
+
+.animate-ambient-glow {
+    animation: ambientGlow 8s ease-in-out infinite;
+}
+
+.animate-pulse-dot {
+    animation: pulseDot 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.hover-bell-wiggle:hover svg {
+    animation: bellWiggle 0.6s ease-in-out;
+}
