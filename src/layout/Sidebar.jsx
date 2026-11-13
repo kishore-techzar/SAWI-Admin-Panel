@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     ShoppingBag,
     LayoutDashboard,
@@ -8,11 +10,16 @@ import {
     Flag,
     LogOut,
     X,
+    UserRound,
+    ChevronDown
 } from 'lucide-react';
 
 import { useAuth } from './../context/AuthContext';
 
 export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', setActiveItem, onLogoutClick }) {
+    const navigate = useNavigate();
+    const [showProfileMenu, setShowProfileMenu] = useState(false);
+
     const { user } = useAuth();
 
     const handleNavClick = (name) => {
@@ -51,20 +58,6 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
                                 alt="SAWI Logo"
                                 className="w-[115px] h-[24px] object-contain select-none"
                             />
-
-                            {/* <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#46050D] to-[#200206] p-0.5 flex items-center justify-center shadow-lg shadow-[#46050D]/30 border border-[#5a0711] transition-transform duration-300 group-hover:scale-105">
-                                <div className="w-full h-full rounded-[14px] bg-[#170205] flex items-center justify-center">
-                                    <ShoppingBag className="w-5 h-5 text-neutral-100" strokeWidth={2.2} />
-                                </div>
-                            </div>
-                            <div>
-                                <h1 className="text-xl font-black tracking-wider text-white uppercase leading-none">
-                                    SAWI
-                                </h1>
-                                <p className="text-[11px] text-stone-400 tracking-wide font-medium mt-0.5">
-                                    Admin Panel
-                                </p>
-                            </div> */}
                         </div>
 
                         <button
@@ -116,31 +109,65 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
                     </nav>
                 </div>
 
-                <div className="p-2 border border-[#ffffff14] bg-[#0D0C0C] rounded-md m-5">
-                    <div
-                        onClick={onLogoutClick}
-                        className="flex items-center justify-between p-2 rounded-xl hover:bg-[#1a0205] transition-all duration-200 cursor-pointer group"
-                    >
-                        <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-full bg-[var(--brand-primary)]/50 border border-[#660813] flex items-center justify-center flex-shrink-0 text-white text-xs font-bold shadow-inner transition-transform">
-                                <Users className="w-4 h-4 text-stone-200" />
-                            </div>
-                            <div className="truncate">
-                                <p className="text-[14px] font-medium text-white">{user?.name || ''}</p>
-                                <p className="text-[12px] text-stone-400 truncate">{user?.email || ''}</p>
-                            </div>
+                <div className="relative m-5">
+
+                    {/* Profile Popup Menu */}
+                    {showProfileMenu && (
+                        <div className="absolute bottom-full left-0 right-0 mb-2 p-2 rounded-xl border border-[#ffffff20] bg-[#0D0C0C] shadow-xl shadow-black/40 z-[60]">
+
+
+
+                            {/* My Profile */}
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setShowProfileMenu(false);
+                                    if (onClose && window.innerWidth < 1024) onClose();
+                                    navigate('/profile');
+                                }}
+                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs text-stone-300 hover:text-white hover:bg-[#ffffff0a] transition-all"
+                            >
+                                <UserRound className="w-4 h-4" />
+                                <span>My Profile</span>
+                            </button>
                         </div>
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                if (onLogoutClick) onLogoutClick();
-                            }}
-                            title="Logout"
-                            className="p-1.5 text-stone-400 hover:text-white hover:bg-[var(--brand-primary)]/40 rounded-lg transition-colors cursor-pointer"
-                        >
-                            <LogOut className="w-4 h-4" />
-                        </button>
+                    )}
+
+                    {/* Bottom Profile Trigger */}
+                    <div className="p-2 border border-[#ffffff14] bg-[#0D0C0C] rounded-md">
+                        <div className="w-full p-2 rounded-xl hover:bg-[#1a0205] transition-all flex items-center gap-3">
+
+                            {/* Profile Button */}
+                            <button
+                                type="button"
+                                onClick={() => setShowProfileMenu(prev => !prev)}
+                                className="flex items-center gap-3 min-w-0 flex-1 text-left"
+                            >
+                                <div className="w-9 h-9 rounded-full bg-[var(--brand-primary)]/50 border border-[#660813] flex items-center justify-center flex-shrink-0">
+                                    <Users className="w-4 h-4 text-stone-200" />
+                                </div>
+
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-[14px] font-medium text-white truncate">
+                                        {user?.name || 'Admin'}
+                                    </p>
+                                    <p className="text-[12px] text-stone-400 truncate">
+                                        {user?.email || ''}
+                                    </p>
+                                </div>
+                            </button>
+
+                            {/* Logout Button */}
+                            <button
+                                type="button"
+                                onClick={onLogoutClick}
+                                title="Logout"
+                                className="p-1.5 flex-shrink-0 text-stone-400 hover:text-white hover:bg-[var(--brand-primary)]/40 rounded-lg transition-colors"
+                            >
+                                <LogOut className="w-4 h-4" />
+                            </button>
+
+                        </div>
                     </div>
                 </div>
             </aside>
