@@ -54,15 +54,15 @@ export default function Login() {
         className="pointer-events-none absolute max-w-none select-none -z-0"
         style={{
           width: '2154.59px',
-          height: '711px',
-          top: '177px',
-          left: '-358px',
+          height: '701px',
+          top: '157px',
+          left: '-320px',
           opacity: 0.98,
         }}
       />
 
       {/* Main Content Area */}
-      <div className="relative z-10 flex flex-col items-center gap-[-30px] w-full max-w-[417px] -translate-y-4">
+      <div className="relative z-10 flex flex-col items-center gap-[-30px] w-full max-w-[417px] -translate-y-6">
         {/* Brand Logo */}
         <div className="flex items-center justify-center">
           <img
@@ -74,7 +74,7 @@ export default function Login() {
 
         {/* Login Card */}
         <div
-          className="w-full bg-[#0D0C0C]/90 border border-white/[0.08] rounded-[20px] backdrop-blur-md shadow-2xl"
+          className="w-full bg-[#0D0C0C]/90 border border-white/[0.10] rounded-[20px] backdrop-blur-md shadow-2xl -mt-8"
           style={{
             padding: '39px 37px',
           }}
