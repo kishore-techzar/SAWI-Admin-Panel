@@ -9,8 +9,8 @@ import {
     ChevronDown,
     Tag,
 } from 'lucide-react';
-import Sidebar from './layout/Sidebar';
-import Header from './layout/Header';
+import Sidebar from '../layout/Sidebar';
+import Header from '../layout/Header';
 import StatCard from './dashboard/StatCard';
 import MarketplaceChart from './dashboard/MarketplaceChart';
 import CategoryDonutChart from './dashboard/CategoryDonutChart';
@@ -191,7 +191,7 @@ export default function Dashboard() {
                                     icon={Flag}
                                     watermarkIcon={Flag}
                                     value="11"
-                                    label="Reported Content"
+                                    label="Open Reports"
                                     trend=""
                                     trendLabel="Needs Review"
                                     isPositive={false}
@@ -218,7 +218,7 @@ export default function Dashboard() {
                             </section>
                         </>
                     ) : (
-                        <section className="rounded-2xl bg-[#130205]/95 border border-[#30040a] p-8 sm:p-14 text-center shadow-lg relative overflow-hidden transition-all duration-300">
+                        <section className="rounded-2xl bg-[#130205]/30 border border-[#30040a] p-8 sm:p-14 text-center shadow-lg relative overflow-hidden transition-all duration-300">
                             <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#46050D]/20 rounded-full blur-3xl pointer-events-none" />
                             <div className="max-w-md mx-auto relative z-10 flex flex-col items-center">
                                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#46050D] to-[#200206] border border-[#5c0812] flex items-center justify-center mb-5 text-white shadow-xl shadow-[#46050D]/40">

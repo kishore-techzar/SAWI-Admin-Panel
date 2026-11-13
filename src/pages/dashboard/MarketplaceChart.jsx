@@ -99,7 +99,7 @@ export default function MarketplaceChart() {
     ];
 
     return (
-        <div className=" h-full rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:border-[#eecf8f40] hover:shadow-xl hover:shadow-[var(--brand-primary)]/15">
+        <div className=" h-full rounded-2xl bg-[#130205]/30 border border-[#eecf8f38] md:border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:border-[#eecf8f40] hover:shadow-xl hover:shadow-[var(--brand-primary)]/15">
             <div className="absolute top-0 right-1/4 w-48 h-48 bg-[var(--brand-primary)]/20 rounded-full blur-3xl pointer-events-none animate-ambient-glow" />
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 relative z-10">

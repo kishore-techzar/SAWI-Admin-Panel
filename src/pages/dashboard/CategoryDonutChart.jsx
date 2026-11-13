@@ -79,7 +79,7 @@ export default function CategoryDonutChart() {
     });
 
     return (
-        <div className="h-full rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300  hover:border-[#eecf8f40]
+        <div className="h-full rounded-2xl bg-[#130205]/30 border border-[#eecf8f38] md:border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300  hover:border-[#eecf8f40]
         ] hover:shadow-xl hover:shadow-[var(--brand-primary)]/15 ">
             {/* Ambient glow in #46050D */}
             <div className="absolute top-1/2 right-0 w-40 h-40 bg-[var(--brand-primary)]/25 rounded-full blur-3xl pointer-events-none animate-ambient-glow" />

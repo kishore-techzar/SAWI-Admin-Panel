@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Bell, ChevronDown, Menu, User, Settings, LogOut } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from './../context/AuthContext';
 
 export default function Header({
     onMenuClick,
@@ -43,7 +43,7 @@ export default function Header({
     ];
 
     return (
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 py-5 px-4 sm:px-6 lg:px-8 backdrop-blur-md border-b border-[#ffffff14]">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 py-5 px-4 sm:px-6 lg:px-8 backdrop-blur-md border-b border-[#eecf8f38] md:border-[#ffffff14]">
             <div className="flex items-center gap-3.5 flex-1 min-w-0">
                 <button
                     onClick={onMenuClick}
@@ -104,7 +104,7 @@ export default function Header({
                     )}
                 </div>
 
-                <div className="relative" ref={profileRef}>
+                {/* <div className="relative" ref={profileRef}>
                     <button
                         onClick={() => {
                             setShowProfileMenu(!showProfileMenu);
@@ -148,7 +148,7 @@ export default function Header({
                             </button>
                         </div>
                     )}
-                </div>
+                </div> */}
             </div>
         </header>
     );

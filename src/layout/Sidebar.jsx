@@ -10,10 +10,11 @@ import {
     X,
 } from 'lucide-react';
 
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from './../context/AuthContext';
 
 export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', setActiveItem, onLogoutClick }) {
     const { user } = useAuth();
+
     const handleNavClick = (name) => {
         if (setActiveItem) setActiveItem(name);
         if (onClose && window.innerWidth < 1024) {
@@ -121,12 +122,12 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
                         className="flex items-center justify-between p-2 rounded-xl hover:bg-[#1a0205] transition-all duration-200 cursor-pointer group"
                     >
                         <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-full bg-[var(--brand-primary)]/50 border border-[#660813] flex items-center justify-center flex-shrink-0 text-white text-xs font-bold shadow-inner group-hover:scale-105 transition-transform">
+                            <div className="w-9 h-9 rounded-full bg-[var(--brand-primary)]/50 border border-[#660813] flex items-center justify-center flex-shrink-0 text-white text-xs font-bold shadow-inner transition-transform">
                                 <Users className="w-4 h-4 text-stone-200" />
                             </div>
                             <div className="truncate">
-                                <p className="text-[14px] font-medium text-white">{user?.name || 'Admin'}</p>
-                                <p className="text-[12px] text-stone-400 truncate">{user?.email || 'admin@sawi.ae'}</p>
+                                <p className="text-[14px] font-medium text-white">{user?.name || ''}</p>
+                                <p className="text-[12px] text-stone-400 truncate">{user?.email || ''}</p>
                             </div>
                         </div>
                         <button

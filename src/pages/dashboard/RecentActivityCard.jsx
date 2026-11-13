@@ -37,12 +37,12 @@ export default function RecentActivityCard() {
     ];
 
     return (
-        <div className="rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300  hover:border-[#eecf8f40] hover:shadow-xl hover:shadow-[var(--brand-primary)]/15 group">
+        <div className="rounded-2xl bg-[#130205]/30 border border-[#eecf8f38] md:border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300  hover:border-[#eecf8f40] hover:shadow-xl hover:shadow-[var(--brand-primary)]/15 group">
             {/* Background glow in var(--brand-primary) */}
             <div className="absolute top-0 right-0 w-28 h-28 bg-[var(--brand-primary)]/30 rounded-full blur-2xl pointer-events-none group-hover:bg-[var(--brand-primary)]/50 transition-all duration-300" />
 
             {/* Header */}
-            <div className="flex items-center justify-between gap-3 mb-3 pb-4 border-b border-[#ffffff14] relative z-10 cursor-pointer">
+            <div className="flex items-center justify-between gap-3 mb-3 pb-4 border-b border-[#eecf8f38] md:border-[#ffffff14] relative z-10 cursor-pointer">
                 <div className="flex flex-col">
                     {/* <div className="w-8 h-8 rounded-lg bg-[var(--brand-primary)]/40 border border-[#5c0812] flex items-center justify-center text-stone-200 shadow-sm">
                         <Zap className="w-4 h-4 text-stone-200" />

@@ -8,7 +8,7 @@ export default function StatCard({
     isPositive = true,
 }) {
     return (
-        <div className="relative overflow-hidden rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 shadow-lg shadow-black/50 hover:border-[#eecf8f40] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#46050D]/20 group cursor-default">
+        <div className="relative overflow-hidden rounded-2xl bg-[#130205]/30 border border-[#eecf8f38] md:border-[#ffffff14] p-5 shadow-lg shadow-black/50 hover:border-[#eecf8f40] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#46050D]/20 group cursor-default">
 
             {/* Watermark */}
             {WatermarkIcon && (

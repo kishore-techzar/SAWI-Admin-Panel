@@ -29,11 +29,11 @@ export default function NewestMembersCard() {
     ];
 
     return (
-        <div className="rounded-2xl bg-[#130205]/30 border border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:border-[#eecf8f40] hover:shadow-xl hover:shadow-[var(--brand-primary)]/15 group">
+        <div className="rounded-2xl bg-[#130205]/30 border border-[#eecf8f38] md:border-[#ffffff14] p-5 lg:p-6 shadow-lg shadow-black/50 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:border-[#eecf8f40] hover:shadow-xl hover:shadow-[var(--brand-primary)]/15 group">
             <div className="absolute -bottom-10 -right-10 w-28 h-28 bg-[var(--brand-primary)]/30 rounded-full blur-2xl pointer-events-none group-hover:bg-[var(--brand-primary)]/50 transition-all duration-300" />
 
             {/* Header */}
-            <div className="flex items-center justify-between gap-3 mb-3 pb-4 border-b border-[#ffffff14] relative z-10 cursor-pointer">
+            <div className="flex items-center justify-between gap-3 mb-3 pb-4 border-b border-[#eecf8f38] md:border-[#ffffff14] relative z-10 cursor-pointer">
                 <div className="flex flex-col">
                     <h3 className="text-[18px] font-medium text-white">
                         Newest Members
