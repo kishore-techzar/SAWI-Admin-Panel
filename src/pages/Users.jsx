@@ -101,6 +101,7 @@ const INITIAL_USERS = [
 export default function Users() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [currentPage, setCurrentPage] = useState(1);
   const [users] = useState(INITIAL_USERS);
 
   // Filtered users by search term and status
@@ -222,15 +223,7 @@ export default function Users() {
 
   return (
     <div className="w-full space-y-6">
-      {/* Header Info */}
-      <div>
-        <h1 className="text-[28px] font-medium leading-none text-white font-['Outfit'] mb-2">
-          Users
-        </h1>
-        <p className="text-[14px] text-[#8E8E93] font-['Jost']">
-          12,480 registered users
-        </p>
-      </div>
+     
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
@@ -271,8 +264,18 @@ export default function Users() {
         </div>
       </div>
 
-      {/* Reusable Common Table Component */}
-      <Table columns={columns} data={filteredUsers} />
+      {/* Reusable Common Table Component with Built-in Pagination */}
+      <Table
+        columns={columns}
+        data={filteredUsers}
+        pagination={{
+          currentPage,
+          totalPages: 10,
+          totalItems: 12480,
+          itemsPerPage: 7,
+          onPageChange: (newPage) => setCurrentPage(newPage),
+        }}
+      />
     </div>
   );
 }

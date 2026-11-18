@@ -15,21 +15,21 @@ import RecentActivityCard from './dashboard/RecentActivityCard';
 import NewestMembersCard from './dashboard/NewestMembersCard';
 
 export default function Dashboard() {
-    const [dateRange, setDateRange] = useState('Last 30 Days');
-    const [isDateMenuOpen, setIsDateMenuOpen] = useState(false);
+    // const [dateRange, setDateRange] = useState('Last 30 Days');
+    // const [isDateMenuOpen, setIsDateMenuOpen] = useState(false);
 
-    const dateRangeOptions = [
-        'Today',
-        'Last 7 Days',
-        'Last 30 Days',
-        'Last 90 Days',
-        'Year to Date',
-    ];
+    // const dateRangeOptions = [
+    //     'Today',
+    //     'Last 7 Days',
+    //     'Last 30 Days',
+    //     'Last 90 Days',
+    //     'Year to Date',
+    // ];
 
     return (
         <div className="space-y-6 w-full mx-auto">
             {/* Top Action Bar with Date Range Selector */}
-            <div className="flex items-center justify-end">
+            {/* <div className="flex items-center justify-end">
                 <div className="relative self-start sm:self-auto">
                     <button
                         onClick={() => setIsDateMenuOpen(!isDateMenuOpen)}
@@ -38,13 +38,11 @@ export default function Dashboard() {
                         <Calendar className="w-3.5 h-3.5 text-stone-300" />
                         <span>{dateRange}</span>
                         <ChevronDown
-                            className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${
-                                isDateMenuOpen ? 'rotate-180' : ''
-                            }`}
+                            className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${isDateMenuOpen ? 'rotate-180' : ''
+                                }`}
                         />
                     </button>
 
-                    {/* Date Menu Popup */}
                     {isDateMenuOpen && (
                         <div className="absolute right-0 mt-2 w-44 rounded-xl bg-[#140205] border border-[#46050D]/70 shadow-2xl p-1.5 z-40 transition-all duration-200 animate-in fade-in zoom-in-95">
                             {dateRangeOptions.map((opt) => (
@@ -54,11 +52,10 @@ export default function Dashboard() {
                                         setDateRange(opt);
                                         setIsDateMenuOpen(false);
                                     }}
-                                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
-                                        dateRange === opt
-                                            ? 'bg-[#46050D] text-white font-semibold border border-[#6b0915]'
-                                            : 'text-stone-300 hover:text-white hover:bg-[#220306]'
-                                    }`}
+                                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${dateRange === opt
+                                        ? 'bg-[#46050D] text-white font-semibold border border-[#6b0915]'
+                                        : 'text-stone-300 hover:text-white hover:bg-[#220306]'
+                                        }`}
                                 >
                                     {opt}
                                 </button>
@@ -66,7 +63,7 @@ export default function Dashboard() {
                         </div>
                     )}
                 </div>
-            </div>
+            </div> */}
 
             {/* 1. Metric / Stat Cards Grid (4 Columns) */}
             <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">

@@ -6,54 +6,6 @@ import Sidebar from './Sidebar';
 import Header from './Header';
 import { LogoutModal } from '../components/LogoutModal';
 
-// const pageMetadata = {
-//     'Dashboard': {
-//         title: 'Dashboard',
-//         description: 'Overview of SAWI platform activity',
-//     },
-//     'Users': {
-//         title: 'Users Management',
-//         description: 'Manage users, sellers, and buyers on SAWI platform',
-//     },
-//     'Posts': {
-//         title: 'Posts Management',
-//         description: 'Review, approve, and manage marketplace listings',
-//     },
-//     'Categories': {
-//         title: 'Categories',
-//         description: 'Manage marketplace categories and item hierarchies',
-//     },
-//     'Reported Content': {
-//         title: 'Reported Content',
-//         description: 'Review flagged posts, reports, and moderation queue',
-//     },
-//     'Sold Posts': {
-//         title: 'Sold Posts',
-//         description: 'Overview of completed orders and sold listings',
-//     },
-//     'Settings': {
-//         title: 'Settings',
-//         description: 'System configurations and admin platform preferences',
-//     },
-//     'Analytics': {
-//         title: 'Analytics',
-//         description: 'Detailed performance metrics, traffic, and revenue insights',
-//     },
-//     'Reports': {
-//         title: 'Reports',
-//         description: 'Generate and export administrative and activity reports',
-//     },
-//     'Logout': {
-//         title: 'Logout',
-//         description: 'Sign out from SAWI Admin Portal',
-//     },
-//     '/profile': {
-//         title: 'My Profile',
-//         description: 'Manage your account information and security settings',
-//     },
-// };
-
-
 const pageMetadata = {
     '/dashboard': {
         title: 'Dashboard',
