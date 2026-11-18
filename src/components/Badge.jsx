@@ -1,38 +1,39 @@
 /**
  * Status Badge Component matching SAWI Figma Tokens
  * 
- * - Active: Amber / Gold outline pill
+ * - Live / Active: Amber/Champagne outline pill (border: 1px solid rgba(238, 207, 143, 0.5))
  * - Suspended: Crimson Red outline pill
  */
-export const Badge = ({ status = 'Active', className = '' }) => {
-  const isSuspended = status?.toLowerCase() === 'suspended';
+export const Badge = ({ status = 'Live', className = '' }) => {
+  const normalized = status?.toLowerCase();
 
-  if (isSuspended) {
+  if (normalized === 'suspended' || normalized === 'hidden' || normalized === 'inactive') {
     return (
       <span
         className={`
-          inline-flex items-center justify-center px-3.5 py-1 rounded-full text-[12px] 
+          inline-flex items-center justify-center h-[23px] px-[10px] rounded-[10px] text-[11px] 
           font-medium font-['Outfit'] border select-none
           bg-[#33080D]/50 border-[#8F1D2C] text-[#E05364]
           ${className}
         `}
       >
-        Suspended
+        {status}
       </span>
     );
   }
 
+  // Exact Figma "Live" Spec:
+  // width: ~44px, height: 23px, border-radius: 10px, border: 1px solid rgba(238, 207, 143, 0.5)
   return (
     <span
       className={`
-        inline-flex items-center justify-center px-3.5 py-1 rounded-full text-[12px] 
+        inline-flex items-center justify-center h-[23px] px-[10px] rounded-[10px] text-[11px] 
         font-medium font-['Outfit'] border select-none
-        bg-[#261E0E]/50 border-[#C99C47] text-[#F5C478]
+        bg-[#EECF8F]/[0.08] border-[#EECF8F]/50 text-[#EECF8F]
         ${className}
       `}
     >
-      Active
+      Live
     </span>
   );
 };
-

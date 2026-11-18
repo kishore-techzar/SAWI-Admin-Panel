@@ -100,6 +100,7 @@ const pageMetadata = {
 export default function AdminLayout() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [showLogoutModal, setShowLogoutModal] = useState(false);
+    const [headerActions, setHeaderActions] = useState(null);
 
     const location = useLocation();
     const navigate = useNavigate();
@@ -171,10 +172,11 @@ export default function AdminLayout() {
                     title={currentMeta.title}
                     description={currentMeta.description}
                     onLogoutClick={() => setShowLogoutModal(true)}
+                    actions={headerActions}
                 />
 
                 <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 w-full mx-auto">
-                    <Outlet />
+                    <Outlet context={{ setHeaderActions, setIsCategoryDrawerOpen: null }} />
                 </main>
             </div>
 

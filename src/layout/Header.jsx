@@ -6,7 +6,8 @@ export default function Header({
     onMenuClick,
     title = 'Dashboard',
     description = 'Overview of SAWI platform activity',
-    onLogoutClick
+    onLogoutClick,
+    actions = null,
 }) {
     const { user } = useAuth();
     const [showNotifications, setShowNotifications] = useState(false);
@@ -64,6 +65,8 @@ export default function Header({
             </div>
 
             <div className="flex items-center gap-3 sm:gap-4 relative shrink-0">
+                {actions && <div className="shrink-0">{actions}</div>}
+
                 <div className="relative" ref={notificationRef}>
                     <button
                         onClick={() => {
