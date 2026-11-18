@@ -8,8 +8,10 @@ import { AddSubcategoryDrawer } from './AddSubcategoryDrawer';
 import { DeleteConfirmModal } from '../../components/DeleteConfirmModal';
 import { categoryApi } from '../../api/category.api';
 import { Pagination } from '../../components/Pagination';
+import { useToast } from '../../context/ToastContext';
 
 export default function Categories() {
+  const { showToast } = useToast();
   const outletContext = useOutletContext();
   const setHeaderActions = outletContext?.setHeaderActions;
 
@@ -177,7 +179,8 @@ export default function Categories() {
 
     try {
       // 1. Call Backend Delete API (Soft deletes / deactivates category & subcategories)
-      await categoryApi.deleteCategory(item.id);
+      const res = await categoryApi.deleteCategory(item.id);
+      showToast(res?.message || `${itemType === 'category' ? 'Category' : 'Subcategory'} deactivated successfully`, 'success');
 
       // 2. CASE A: Main category deactivation -> Refresh entire table
       if (itemType === 'category') {
@@ -201,6 +204,8 @@ export default function Categories() {
       }
     } catch (error) {
       console.error('Failed to delete category:', error);
+      const errorMsg = error.response?.data?.error?.message || 'Failed to delete category';
+      showToast(errorMsg, 'error');
     } finally {
       setDeleteModalState({ isOpen: false, item: null, itemType: 'category', parentId: null });
     }
@@ -215,15 +220,20 @@ export default function Categories() {
 
       if (id) {
         // Edit Mode: PUT /categories/:id
-        await categoryApi.updateCategory(id, payload);
+        const res = await categoryApi.updateCategory(id, payload);
+        showToast(res?.message || 'Category updated successfully', 'success');
       } else {
         // Create Mode: POST /categories
-        await categoryApi.createCategory(payload);
+        const res = await categoryApi.createCategory(payload);
+        showToast(res?.message || 'Category created successfully', 'success');
       }
       setEditingCategory(null);
       await fetchCategories(currentPage);
     } catch (error) {
       console.error('Failed to save category:', error);
+      const errorMsg = error.response?.data?.error?.message || 'Failed to save category';
+      showToast(errorMsg, 'error');
+      throw error; // Re-throw so drawer catches it and displays inline error without closing
     }
   };
 
@@ -237,10 +247,12 @@ export default function Categories() {
 
       if (id) {
         // Edit Subcategory Mode: PUT /categories/:id
-        await categoryApi.updateCategory(id, payload);
+        const res = await categoryApi.updateCategory(id, payload);
+        showToast(res?.message || 'Subcategory updated successfully', 'success');
       } else {
         // Create Subcategory Mode: POST /categories
-        await categoryApi.createCategory(payload);
+        const res = await categoryApi.createCategory(payload);
+        showToast(res?.message || 'Subcategory created successfully', 'success');
       }
       setEditingSubcategory(null);
 
@@ -262,13 +274,17 @@ export default function Categories() {
       );
     } catch (error) {
       console.error('Failed to save subcategory:', error);
+      const errorMsg = error.response?.data?.error?.message || 'Failed to save subcategory';
+      showToast(errorMsg, 'error');
+      throw error; // Re-throw so drawer catches it and displays inline error without closing
     }
   };
 
   const handleToggleHide = async (cat) => {
     try {
       const newHideState = !cat.is_hidden;
-      await categoryApi.hideCategory(cat.id, newHideState);
+      const res = await categoryApi.hideCategory(cat.id, newHideState);
+      showToast(res?.message || `Category is now ${newHideState ? 'hidden' : 'visible'}`, 'info');
 
       setCategories((prev) =>
         prev.map((c) =>
@@ -279,6 +295,8 @@ export default function Categories() {
       );
     } catch (error) {
       console.error('Failed to toggle hide category:', error);
+      const errorMsg = error.response?.data?.error?.message || 'Failed to toggle category visibility';
+      showToast(errorMsg, 'error');
     } finally {
       setOpenMenuId(null);
     }

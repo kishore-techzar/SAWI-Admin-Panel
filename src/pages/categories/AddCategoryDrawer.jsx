@@ -16,6 +16,7 @@ export const AddCategoryDrawer = ({ isOpen, onClose, onSave, initialData = null 
   const [imageUrl, setImageUrl] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -30,6 +31,7 @@ export const AddCategoryDrawer = ({ isOpen, onClose, onSave, initialData = null 
       setImageUrl('');
       setImagePreview('');
     }
+    setErrorMsg('');
   }, [initialData, isOpen]);
 
   // Handle Image File Selection & Instant WebP Upload
@@ -75,25 +77,40 @@ export const AddCategoryDrawer = ({ isOpen, onClose, onSave, initialData = null 
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!categoryName.trim()) return;
+    setErrorMsg('');
+
+    if (!categoryName.trim()) {
+      setErrorMsg('Category name is required');
+      return;
+    }
+
+    if (!imageUrl) {
+      setErrorMsg('Image is required. Please upload a category image');
+      return;
+    }
 
     setLoading(true);
-    setTimeout(() => {
+    try {
       if (onSave) {
-        onSave({
+        await onSave({
           id: initialData?.id,
           name: categoryName.trim(),
-          image_url: imageUrl || null,
+          image_url: imageUrl,
         });
       }
       setCategoryName('');
       setImageUrl('');
       setImagePreview('');
-      setLoading(false);
+      setErrorMsg('');
       onClose();
-    }, 300);
+    } catch (err) {
+      const serverMsg = err.response?.data?.error?.message || err.message || 'Failed to save category';
+      setErrorMsg(serverMsg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -126,6 +143,13 @@ export const AddCategoryDrawer = ({ isOpen, onClose, onSave, initialData = null 
 
           {/* Form Content Body (padding: 28px) */}
           <form id="add-category-form" onSubmit={handleSubmit} className="p-[28px] space-y-5">
+            {/* Inline Error Banner if any */}
+            {errorMsg && (
+              <div className="p-3 rounded-[8px] bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[13px] font-['Jost'] flex items-center gap-2">
+                <span>⚠️ {errorMsg}</span>
+              </div>
+            )}
+
             {/* Category Image / Thumbnail Upload */}
             <div>
               <label className="block text-[13px] font-normal text-stone-300 font-['Jost'] mb-2">

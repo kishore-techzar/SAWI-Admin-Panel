@@ -24,6 +24,7 @@ export const AddSubcategoryDrawer = ({
   const [imageUrl, setImageUrl] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -46,6 +47,7 @@ export const AddSubcategoryDrawer = ({
         setSelectedParentId(String(categories[0].id));
       }
     }
+    setErrorMsg('');
   }, [defaultParentId, categories, isOpen, initialData]);
 
   // Handle Image Upload
@@ -94,26 +96,46 @@ export const AddSubcategoryDrawer = ({
     (c) => String(c.id) === String(selectedParentId)
   );
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!subcategoryName.trim() || !selectedParentId) return;
+    setErrorMsg('');
+
+    if (!subcategoryName.trim()) {
+      setErrorMsg('Subcategory name is required');
+      return;
+    }
+
+    if (!selectedParentId) {
+      setErrorMsg('Please select a parent category');
+      return;
+    }
+
+    if (!imageUrl) {
+      setErrorMsg('Image is required. Please upload a subcategory image');
+      return;
+    }
 
     setLoading(true);
-    setTimeout(() => {
+    try {
       if (onSave) {
-        onSave({
+        await onSave({
           id: initialData?.id,
           parentId: Number(selectedParentId),
           name: subcategoryName.trim(),
-          image_url: imageUrl || null,
+          image_url: imageUrl,
         });
       }
       setSubcategoryName('');
       setImageUrl('');
       setImagePreview('');
-      setLoading(false);
+      setErrorMsg('');
       onClose();
-    }, 300);
+    } catch (err) {
+      const serverMsg = err.response?.data?.error?.message || err.message || 'Failed to save subcategory';
+      setErrorMsg(serverMsg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -146,6 +168,13 @@ export const AddSubcategoryDrawer = ({
 
           {/* Form Content Body */}
           <form id="add-subcategory-form" onSubmit={handleSubmit} className="p-[28px] space-y-5">
+            {/* Inline Error Banner if any */}
+            {errorMsg && (
+              <div className="p-3 rounded-[8px] bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[13px] font-['Jost'] flex items-center gap-2">
+                <span>⚠️ {errorMsg}</span>
+              </div>
+            )}
+
             {/* Subcategory Image Upload */}
             <div>
               <label className="block text-[13px] font-normal text-stone-300 font-['Jost'] mb-2">
