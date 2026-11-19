@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { X, Upload, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { categoryApi } from '../../api/category.api';
+import { SERVER_BASE_URL } from '../../api/axios';
 
 /**
  * Slide-Over Drawer for Adding/Editing Category matching Figma Spec:
@@ -171,7 +172,7 @@ export const AddCategoryDrawer = ({ isOpen, onClose, onSave, initialData = null 
                 {imagePreview ? (
                   <div className="w-full h-full relative flex items-center justify-center">
                     <img
-                      src={imagePreview.startsWith('http') || imagePreview.startsWith('blob:') ? imagePreview : `http://localhost:5000${imagePreview}`}
+                      src={imagePreview.startsWith('http') || imagePreview.startsWith('blob:') ? imagePreview : `${SERVER_BASE_URL}${imagePreview}`}
                       alt="Category Preview"
                       className="w-full h-full object-cover"
                     />

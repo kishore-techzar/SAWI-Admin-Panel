@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 // 1. Backend API Base URL
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+export const SERVER_BASE_URL = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
 
 // 2. Axios instance creation
 const api = axios.create({

@@ -9,6 +9,7 @@ import { DeleteConfirmModal } from '../../components/DeleteConfirmModal';
 import { categoryApi } from '../../api/category.api';
 import { Pagination } from '../../components/Pagination';
 import { useToast } from '../../context/ToastContext';
+import { SERVER_BASE_URL } from '../../api/axios';
 
 export default function Categories() {
   const { showToast } = useToast();
@@ -348,7 +349,7 @@ export default function Categories() {
                       <div className="flex items-center gap-3">
                         {cat.image_url ? (
                           <img
-                            src={cat.image_url.startsWith('http') ? cat.image_url : `http://localhost:5000${cat.image_url}`}
+                            src={cat.image_url.startsWith('http') ? cat.image_url : `${SERVER_BASE_URL}${cat.image_url}`}
                             alt={cat.name_en}
                             className="w-7 h-7 rounded-[6px] object-cover border border-white/[0.12] bg-stone-900 shrink-0"
                           />
@@ -453,7 +454,7 @@ export default function Categories() {
                             <div className="flex items-center gap-2.5">
                               {sub.image_url ? (
                                 <img
-                                  src={sub.image_url.startsWith('http') ? sub.image_url : `http://localhost:5000${sub.image_url}`}
+                                  src={sub.image_url.startsWith('http') ? sub.image_url : `${SERVER_BASE_URL}${sub.image_url}`}
                                   alt={sub.name_en}
                                   className="w-5 h-5 rounded-[4px] object-cover border border-white/[0.1] bg-stone-900 shrink-0"
                                 />
