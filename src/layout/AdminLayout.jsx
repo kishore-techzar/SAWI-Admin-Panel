@@ -39,10 +39,6 @@ const pageMetadata = {
         title: 'Settings',
         description: 'System configurations and admin platform preferences',
     },
-    '/analytics': {
-        title: 'Analytics',
-        description: 'Detailed performance metrics, traffic, and revenue insights',
-    },
     '/reports': {
         title: 'Reports',
         description: 'Generate and export administrative and activity reports',

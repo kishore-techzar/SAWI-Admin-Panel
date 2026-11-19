@@ -18,7 +18,21 @@ export const AuthProvider = ({ children }) => {
 
   const [loading, setLoading] = useState(true);
 
-  // 3. On page refresh, fetch fresh profile from backend to ensure token is still valid
+  // 3. Logout function
+  const logout = async () => {
+    try {
+      await authApi.logout();
+    } catch (error) {
+      console.warn('Backend logout request failed:', error);
+    } finally {
+      localStorage.removeItem('sawi_admin_token');
+      localStorage.removeItem('sawi_admin_user');
+      setToken(null);
+      setUser(null);
+    }
+  };
+
+  // 4. On page refresh, fetch fresh profile from backend to ensure token is still valid
   useEffect(() => {
     const initializeAuth = async () => {
       const savedToken = localStorage.getItem('sawi_admin_token');
@@ -40,7 +54,7 @@ export const AuthProvider = ({ children }) => {
     initializeAuth();
   }, []);
 
-  // 4. Login function
+  // 5. Login function
   const login = async (credentials) => {
     const response = await authApi.login(credentials);
     const { token: accessToken, admin } = response.data;
@@ -56,20 +70,6 @@ export const AuthProvider = ({ children }) => {
     return response;
   };
 
-  // 5. Logout function
-  const logout = async () => {
-    try {
-      await authApi.logout();
-    } catch (error) {
-      console.warn('Backend logout request failed:', error);
-    } finally {
-      localStorage.removeItem('sawi_admin_token');
-      localStorage.removeItem('sawi_admin_user');
-      setToken(null);
-      setUser(null);
-    }
-  };
-
   // 6. Permission check helper function
   // Checks if logged-in admin has a specific permission slug (e.g. 'admin.create')
   const hasPermission = (permissionSlug) => {
@@ -81,6 +81,7 @@ export const AuthProvider = ({ children }) => {
 
   const value = {
     user,
+    setUser,
     token,
     isAuthenticated: !!token,
     loading,
@@ -97,6 +98,7 @@ export const AuthProvider = ({ children }) => {
 };
 
 // Custom Hook to consume AuthContext conveniently
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {

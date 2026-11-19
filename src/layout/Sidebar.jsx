@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    ShoppingBag,
     LayoutDashboard,
-    Home,
     Users,
     Tag,
     LayoutGrid,
@@ -11,10 +9,10 @@ import {
     LogOut,
     X,
     UserRound,
-    ChevronDown
 } from 'lucide-react';
 
 import { useAuth } from './../context/AuthContext';
+import { getImageUrl } from '../utils/image';
 
 export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', setActiveItem, onLogoutClick }) {
     const navigate = useNavigate();
@@ -143,8 +141,20 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
                                 onClick={() => setShowProfileMenu(prev => !prev)}
                                 className="flex items-center gap-3 min-w-0 flex-1 text-left"
                             >
-                                <div className="w-9 h-9 rounded-full bg-[var(--brand-primary)]/50 border border-[#660813] flex items-center justify-center flex-shrink-0">
-                                    <Users className="w-4 h-4 text-stone-200" />
+                                <div className="w-9 h-9 rounded-full bg-[var(--brand-primary)]/50 border border-[#660813] flex items-center justify-center flex-shrink-0 overflow-hidden">
+                                    {getImageUrl(user?.profile_image || user?.avatar_url, user?._updatedAt) ? (
+                                        <img
+                                            key={user?._updatedAt || user?.profile_image}
+                                            src={getImageUrl(user?.profile_image || user?.avatar_url, user?._updatedAt)}
+                                            alt={user?.name || 'Admin'}
+                                            className="w-full h-full object-cover"
+                                            onError={(e) => {
+                                                e.currentTarget.style.display = 'none';
+                                            }}
+                                        />
+                                    ) : (
+                                        <Users className="w-4 h-4 text-stone-200" />
+                                    )}
                                 </div>
 
                                 <div className="min-w-0 flex-1">
