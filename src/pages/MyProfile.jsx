@@ -517,8 +517,8 @@ export default function MyProfile() {
                             <p className="text-xs text-stone-400 mt-1">Access rights assigned to your admin role</p>
                         </div>
                         {isSuperAdmin ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EECF8F] bg-[#EECF8F]/10 border border-[#EECF8F]/25 px-3 py-1.5 rounded-full">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#EECF8F] animate-pulse" />
+                           <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-full">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                                 Unrestricted Access
                             </span>
                         ) : (
