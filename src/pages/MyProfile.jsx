@@ -1,20 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-// import {
-//     UserRound,
-//     Mail,
-//     ShieldCheck,
-//     CalendarDays,
-//     Clock,
-//     KeyRound,
-//     Eye,
-//     EyeOff,
-//     LockKeyhole,
-//     CheckCircle2,
-//     Check,
-//     Camera,
-//     Loader2,
-// } from 'lucide-react';
 import {
     UserRound,
     Mail,
@@ -33,7 +18,6 @@ import {
     Monitor,
     Smartphone,
     Globe,
-    MapPin,
     RefreshCw,
 } from 'lucide-react';
 import { authApi } from '../api/auth.api';
@@ -47,85 +31,27 @@ const tabs = [
     { id: 'profile', label: 'Profile Settings', icon: UserRound },
     { id: 'password', label: 'Change Password', icon: KeyRound },
     { id: 'permissions', label: 'Roles & Permissions', icon: ShieldCheck },
-    { id: 'login-history', label: 'Login History', icon: ShieldCheck },
+    { id: 'login-history', label: 'Login History', icon: History },
 ];
 
-const STATIC_LOGIN_HISTORY = [
-    {
-        id: 1,
-        device: 'Chrome on Windows',
-        device_type: 'desktop',
-        ip_address: '192.168.1.24',
-        location: 'Dubai, UAE',
-        status: 'success',
-        logged_in_at: '2026-11-19T14:56:58Z',
-    },
-    {
-        id: 2,
-        device: 'Safari on iPhone (Mobile)',
-        device_type: 'mobile',
-        ip_address: '94.200.118.42',
-        location: 'Abu Dhabi, UAE',
-        status: 'success',
-        logged_in_at: '2026-11-18T19:12:00Z',
-    },
-    {
-        id: 3,
-        device: 'Edge on Windows',
-        device_type: 'desktop',
-        ip_address: '103.255.6.22',
-        location: 'Sharjah, UAE',
-        status: 'failed',
-        failure_reason: 'Incorrect password',
-        logged_in_at: '2026-11-18T08:40:00Z',
-    },
-    {
-        id: 4,
-        device: 'Chrome on macOS',
-        device_type: 'desktop',
-        ip_address: '86.96.224.15',
-        location: 'Dubai, UAE',
-        status: 'success',
-        logged_in_at: '2026-11-17T11:05:00Z',
-    },
-    {
-        id: 5,
-        device: 'Chrome on Windows',
-        device_type: 'desktop',
-        ip_address: '192.168.1.24',
-        location: 'Dubai, UAE',
-        status: 'success',
-        logged_in_at: '2026-11-19T14:56:58Z',
-    },
-    {
-        id: 6,
-        device: 'Safari on iPhone (Mobile)',
-        device_type: 'mobile',
-        ip_address: '94.200.118.42',
-        location: 'Abu Dhabi, UAE',
-        status: 'success',
-        logged_in_at: '2026-11-18T19:12:00Z',
-    },
-    {
-        id: 7,
-        device: 'Edge on Windows',
-        device_type: 'desktop',
-        ip_address: '103.255.6.22',
-        location: 'Sharjah, UAE',
-        status: 'failed',
-        failure_reason: 'Incorrect password',
-        logged_in_at: '2026-11-18T08:40:00Z',
-    },
-    {
-        id: 8,
-        device: 'Chrome on macOS',
-        device_type: 'desktop',
-        ip_address: '86.96.224.15',
-        location: 'Dubai, UAE',
-        status: 'success',
-        logged_in_at: '2026-11-17T11:05:00Z',
-    },
-];
+const parseDeviceLabel = (userAgent = '') => {
+    if (!userAgent) return 'Unknown Device';
+    const isMobile = /mobile|android|iphone|ipad/i.test(userAgent);
+    const browser =
+        /edg/i.test(userAgent) ? 'Edge' :
+            /chrome/i.test(userAgent) ? 'Chrome' :
+                /firefox/i.test(userAgent) ? 'Firefox' :
+                    /safari/i.test(userAgent) ? 'Safari' :
+                        'Browser';
+    const os =
+        /windows/i.test(userAgent) ? 'Windows' :
+            /mac os|macintosh/i.test(userAgent) ? 'macOS' :
+                /android/i.test(userAgent) ? 'Android' :
+                    /iphone|ipad|ios/i.test(userAgent) ? 'iOS' :
+                        /linux/i.test(userAgent) ? 'Linux' :
+                            'OS';
+    return `${browser} on ${os}${isMobile ? ' (Mobile)' : ''}`;
+};
 
 export default function MyProfile() {
     const { user, setUser, logout } = useAuth();
@@ -159,16 +85,9 @@ export default function MyProfile() {
     });
     const [loadingPassword, setLoadingPassword] = useState(false);
 
-    const [loginHistory, setLoginHistory] = useState(STATIC_LOGIN_HISTORY);
+    // Login history
+    const [loginHistory, setLoginHistory] = useState([]);
     const [loadingHistory, setLoadingHistory] = useState(false);
-
-    const fetchLoginHistory = () => {
-        setLoadingHistory(true);
-        setTimeout(() => {
-            setLoginHistory(STATIC_LOGIN_HISTORY);
-            setLoadingHistory(false);
-        }, 300);
-    };
 
     const roleSlug = (user?.role?.slug || '').toLowerCase();
     const roleName = (user?.role?.name || '').toLowerCase();
@@ -179,19 +98,36 @@ export default function MyProfile() {
         roleName === 'super admin' ||
         roleName === 'super_admin';
 
-    // Sync profile form when user context updates
     useEffect(() => {
         if (user) {
             setProfileData({ name: user.name || '' });
         }
     }, [user]);
 
-    // Cleanup preview blob URL on unmount or change
     useEffect(() => {
         return () => {
             if (previewAvatarUrl) URL.revokeObjectURL(previewAvatarUrl);
         };
     }, [previewAvatarUrl]);
+
+    const fetchLoginHistory = useCallback(async () => {
+        try {
+            setLoadingHistory(true);
+            const response = await authApi.getLoginHistory({ limit: 25 });
+            const list = response.data?.history || response.data?.data?.history || [];
+            setLoginHistory(Array.isArray(list) ? list : []);
+        } catch (err) {
+            showToast(err.response?.data?.error?.message || 'Failed to load login history.', 'error');
+        } finally {
+            setLoadingHistory(false);
+        }
+    }, [showToast]);
+
+    useEffect(() => {
+        if (activeTab === 'login-history') {
+            fetchLoginHistory();
+        }
+    }, [activeTab, fetchLoginHistory]);
 
     const handleAvatarUpload = async (e) => {
         const file = e.target.files?.[0];
@@ -202,7 +138,6 @@ export default function MyProfile() {
             return;
         }
 
-        // Show instant local preview
         const previewUrl = URL.createObjectURL(file);
         setPreviewAvatarUrl(previewUrl);
 
@@ -221,7 +156,6 @@ export default function MyProfile() {
 
             showToast('Profile picture updated successfully!', 'success');
         } catch (err) {
-            // Revoke preview on error so old image shows
             URL.revokeObjectURL(previewUrl);
             setPreviewAvatarUrl(null);
             showToast(err.response?.data?.error?.message || 'Failed to upload profile picture.', 'error');
@@ -309,9 +243,34 @@ export default function MyProfile() {
 
     const formatDateTime = (date) => {
         if (!date) return 'Not available';
-        return new Date(date).toLocaleString('en-GB', {
-            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-        });
+        if (typeof date === 'string') {
+            const match = date.trim().match(
+                /^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})(?::(\d{2}))?/
+            );
+            if (match) {
+                const [, year, monthIndexStr, day, hourStr, minute] = match;
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const monthName = months[Number(monthIndexStr) - 1] || monthIndexStr;
+
+                const hour24 = Number(hourStr);
+                const period = hour24 >= 12 ? 'PM' : 'AM';
+                const hour12 = String(hour24 % 12 || 12).padStart(2, '0');
+
+                return `${day} ${monthName} ${year}, ${hour12}:${minute} ${period}`;
+            }
+        }
+
+        const parsed = new Date(date);
+        if (Number.isNaN(parsed.getTime())) return String(date);
+
+        return parsed.toLocaleString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+        }).toUpperCase();
     };
 
     const passwordFields = [
@@ -336,8 +295,6 @@ export default function MyProfile() {
 
     return (
         <div className="min-h-screen bg-[#0D0C0C] text-white p-5 md:p-8">
-
-            {/* Password changed modal */}
             <Modal
                 isOpen={showPasswordSuccessModal}
                 onClose={() => setShowPasswordSuccessModal(false)}
@@ -365,7 +322,7 @@ export default function MyProfile() {
                                 key={tab.id}
                                 type="button"
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all ${isActive
+                                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all cursor-pointer ${isActive
                                     ? 'text-[#EECF8F] border-[#EECF8F]'
                                     : 'text-stone-400 border-transparent hover:text-white'
                                     }`}
@@ -381,8 +338,6 @@ export default function MyProfile() {
             {/* ── Profile Settings Tab ── */}
             {activeTab === 'profile' && (
                 <div className="border border-[#ffffff14] rounded-2xl p-5 md:p-7">
-
-                    {/* Header */}
                     <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#ffffff14]">
                         <div>
                             <h2 className="text-base font-semibold text-white">Personal Information</h2>
@@ -393,7 +348,7 @@ export default function MyProfile() {
                             <button
                                 type="button"
                                 onClick={() => setIsEditing(true)}
-                                className="px-4 py-2 rounded-xl bg-[#EECF8F]/10 border border-[#EECF8F]/30 text-xs font-semibold text-[#EECF8F] hover:bg-[#EECF8F]/20 transition-all"
+                                className="px-4 py-2 rounded-xl bg-[#EECF8F]/10 border border-[#EECF8F]/30 text-xs font-semibold text-[#EECF8F] hover:bg-[#EECF8F]/20 transition-all cursor-pointer"
                             >
                                 Edit Profile
                             </button>
@@ -402,7 +357,7 @@ export default function MyProfile() {
                                 <button
                                     type="button"
                                     onClick={() => { setIsEditing(false); setProfileData({ name: user?.name || '' }); }}
-                                    className="px-3 py-2 rounded-xl bg-stone-800 text-xs font-medium text-stone-300 hover:bg-stone-700"
+                                    className="px-3 py-2 rounded-xl bg-stone-800 text-xs font-medium text-stone-300 hover:bg-stone-700 cursor-pointer"
                                 >
                                     Cancel
                                 </button>
@@ -410,7 +365,7 @@ export default function MyProfile() {
                                     type="button"
                                     onClick={handleProfileUpdate}
                                     disabled={loadingProfile}
-                                    className="px-4 py-2 rounded-xl bg-[var(--brand-primary)] border border-[#660813] text-xs font-semibold text-white hover:bg-[#5a0711] transition-all disabled:opacity-50"
+                                    className="px-4 py-2 rounded-xl bg-[var(--brand-primary)] border border-[#660813] text-xs font-semibold text-white hover:bg-[#5a0711] transition-all disabled:opacity-50 cursor-pointer"
                                 >
                                     {loadingProfile ? 'Saving...' : 'Save Changes'}
                                 </button>
@@ -418,7 +373,6 @@ export default function MyProfile() {
                         )}
                     </div>
 
-                    {/* Hidden file input */}
                     <input
                         type="file"
                         ref={fileInputRef}
@@ -427,12 +381,8 @@ export default function MyProfile() {
                         className="hidden"
                     />
 
-                    {/* Avatar + Name row */}
-                    {/* Avatar + Name row */}
                     <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#0D0C0C] border border-[#ffffff10] mb-6">
-                        {/* Left: Avatar + Name/Email */}
                         <div className="flex items-center gap-4 min-w-0">
-                            {/* Avatar circle */}
                             <div className="relative group w-16 h-16 rounded-2xl overflow-hidden border border-[#660813] flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-[#46050D] to-[#200206] shadow-md">
                                 {previewAvatarUrl ? (
                                     <img
@@ -452,7 +402,6 @@ export default function MyProfile() {
                                     <UserRound className="w-8 h-8 text-[#EECF8F]" />
                                 )}
 
-                                {/* Hover overlay */}
                                 <button
                                     type="button"
                                     disabled={uploadingAvatar}
@@ -468,7 +417,6 @@ export default function MyProfile() {
                                 </button>
                             </div>
 
-                            {/* Name + Email + Change Photo */}
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
                                     <h3 className="text-lg font-semibold truncate text-white">
@@ -490,14 +438,12 @@ export default function MyProfile() {
                             </div>
                         </div>
 
-                        {/* Right: Role badge */}
                         <span className="inline-flex items-center gap-1.5 flex-shrink-0 text-[10px] font-semibold text-[#EECF8F] bg-[#EECF8F]/10 border border-[#EECF8F]/20 px-2.5 py-1 rounded-full">
                             <ShieldCheck className="w-3 h-3" />
                             {user?.role?.name || 'Admin'}
                         </span>
                     </div>
 
-                    {/* Info grid or edit form */}
                     {!isEditing ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <InfoItem icon={UserRound} label="Full Name" value={user?.name} />
@@ -533,7 +479,6 @@ export default function MyProfile() {
                         </form>
                     )}
 
-                    {/* Account Status */}
                     <div className="mt-6 pt-5 border-t border-[#ffffff14] flex items-center justify-between">
                         <div>
                             <p className="text-sm font-medium text-white">Account Status</p>
@@ -556,7 +501,6 @@ export default function MyProfile() {
             {/* ── Change Password Tab ── */}
             {activeTab === 'password' && (
                 <div className="border border-[#ffffff14] rounded-2xl p-5 md:p-7">
-
                     <div className="flex items-center gap-3 mb-6">
                         <div className="w-10 h-10 rounded-xl bg-[var(--brand-primary)]/30 border border-[#660813] flex items-center justify-center">
                             <KeyRound className="w-5 h-5 text-[#EECF8F]" />
@@ -619,17 +563,15 @@ export default function MyProfile() {
             {/* ── Roles & Permissions Tab ── */}
             {activeTab === 'permissions' && (
                 <div className="border border-[#ffffff14] rounded-2xl p-5 md:p-7">
-
-                    {/* Header */}
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                         <div>
                             <h2 className="text-base font-semibold text-white">Roles &amp; Permissions</h2>
                             <p className="text-xs text-stone-400 mt-1">Access rights assigned to your admin role</p>
                         </div>
                         {isSuperAdmin ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-full">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-[#EECF8F]/25 px-3 py-1.5 rounded-full">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                                Unrestricted Access
+                                Full Access
                             </span>
                         ) : (
                             <span className="text-xs font-semibold text-[#EECF8F] bg-[#EECF8F]/10 border border-[#EECF8F]/20 px-3 py-1.5 rounded-full">
@@ -638,7 +580,6 @@ export default function MyProfile() {
                         )}
                     </div>
 
-                    {/* Assigned role card */}
                     <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-[#0D0C0C] border border-[#ffffff14] mb-5">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-[var(--brand-primary)]/30 border border-[#660813] flex items-center justify-center">
@@ -652,17 +593,15 @@ export default function MyProfile() {
                                 )}
                             </div>
                         </div>
-                        {isSuperAdmin && (
+                        {/* {isSuperAdmin && (
                             <span className="text-[10px] text-[#EECF8F] bg-[#EECF8F]/10 border border-[#EECF8F]/20 px-3 py-1.5 rounded-full font-medium whitespace-nowrap">
                                 Bypass Enabled
                             </span>
-                        )}
+                        )} */}
                     </div>
 
-                    {/* Super Admin — full-access banner & module cards in base theme */}
                     {isSuperAdmin ? (
                         <>
-                            {/* Full access notice */}
                             <div className="flex items-start gap-3 p-4 rounded-xl bg-[#EECF8F]/[0.04] border border-[#EECF8F]/20 mb-5">
                                 <div className="w-9 h-9 rounded-lg bg-[var(--brand-primary)]/30 border border-[#660813] flex items-center justify-center flex-shrink-0">
                                     <ShieldCheck className="w-4 h-4 text-[#EECF8F]" />
@@ -676,7 +615,6 @@ export default function MyProfile() {
                                 </div>
                             </div>
 
-                            {/* Module access grid */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 {Object.entries(permissionGroups).map(([group, actions]) => (
                                     <div
@@ -713,7 +651,6 @@ export default function MyProfile() {
                             </div>
                         </>
                     ) : (
-                        /* Regular admin — list view */
                         <>
                             <div className="space-y-3">
                                 {Object.entries(permissionGroups).map(([group, actions]) => (
@@ -764,11 +701,9 @@ export default function MyProfile() {
                 </div>
             )}
 
-            {/* ── Login History Tab (Vertical Activity Timeline) ── */}
+            {/* ── Login History Tab (Vertical Timeline) ── */}
             {activeTab === 'login-history' && (
                 <div className="border border-[#ffffff14] rounded-2xl p-5 md:p-7">
-
-                    {/* Header */}
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-[#ffffff14]">
                         <div>
                             <h2 className="text-base font-semibold text-white">Login History</h2>
@@ -793,26 +728,32 @@ export default function MyProfile() {
                         </div>
                     </div>
 
-                    {/* Loading state */}
                     {loadingHistory ? (
                         <div className="flex flex-col items-center justify-center py-12 text-stone-400 gap-2.5">
                             <Loader2 className="w-6 h-6 text-[#EECF8F] animate-spin" />
                             <p className="text-xs">Loading login history…</p>
                         </div>
+                    ) : loginHistory.length === 0 ? (
+                        <div className="text-center py-12 px-4 rounded-xl bg-[#0D0C0C] border border-[#ffffff10]">
+                            <div className="w-11 h-11 rounded-2xl bg-[#46050D]/30 border border-[#660813] flex items-center justify-center mx-auto mb-3">
+                                <History className="w-5 h-5 text-[#EECF8F]" />
+                            </div>
+                            <p className="text-sm font-medium text-white">No login history recorded yet</p>
+                            <p className="text-xs text-stone-500 mt-1">
+                                Sign-in timestamps, IP addresses, and devices will appear here.
+                            </p>
+                        </div>
                     ) : (
-                        /* Vertical Timeline */
                         <div className="relative pl-6 sm:pl-8 space-y-4 before:content-[''] before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-gradient-to-b before:from-[#EECF8F]/60 before:via-[#660813] before:to-transparent">
                             {loginHistory.map((item, idx) => {
                                 const isSuccess = (item.status || 'success').toLowerCase() === 'success';
                                 const isLatest = idx === 0 && isSuccess;
-                                const isMobile =
-                                    item.device_type === 'mobile' ||
-                                    /mobile|android|iphone|ipad/i.test(item.device || item.user_agent || '');
+                                const deviceLabel = item.device || parseDeviceLabel(item.user_agent);
+                                const isMobile = /mobile|android|iphone|ipad/i.test(item.user_agent || deviceLabel);
                                 const DeviceIcon = isMobile ? Smartphone : Monitor;
 
                                 return (
                                     <div key={item.id || idx} className="relative group">
-                                        {/* Timeline Node Dot */}
                                         <span
                                             className={`absolute -left-6 sm:-left-8 top-5 w-6 h-6 rounded-full flex items-center justify-center border transition-all ${isLatest
                                                 ? 'bg-[#46050D] border-[#EECF8F] shadow-[0_0_12px_rgba(238,207,143,0.35)]'
@@ -827,7 +768,6 @@ export default function MyProfile() {
                                             />
                                         </span>
 
-                                        {/* Session Card */}
                                         <div
                                             className={`p-4 rounded-xl bg-[#0D0C0C] border transition-all ${isLatest
                                                 ? 'border-[#EECF8F]/30'
@@ -835,7 +775,6 @@ export default function MyProfile() {
                                                 }`}
                                         >
                                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                                {/* Left: Device Icon + Info */}
                                                 <div className="flex items-start gap-3.5 min-w-0">
                                                     <div className="w-10 h-10 rounded-xl bg-[#46050D]/30 border border-[#660813] flex items-center justify-center flex-shrink-0">
                                                         <DeviceIcon className="w-4 h-4 text-[#EECF8F]" />
@@ -844,7 +783,7 @@ export default function MyProfile() {
                                                     <div className="min-w-0">
                                                         <div className="flex items-center gap-2 flex-wrap">
                                                             <p className="text-sm font-semibold text-white">
-                                                                {item.device || parseDeviceLabel(item.user_agent)}
+                                                                {deviceLabel}
                                                             </p>
 
                                                             {isLatest && (
@@ -854,19 +793,11 @@ export default function MyProfile() {
                                                             )}
                                                         </div>
 
-                                                        {/* Metadata chips */}
                                                         <div className="flex items-center gap-2 flex-wrap mt-2">
                                                             <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-stone-300 bg-white/[0.03] border border-[#ffffff10] px-2.5 py-1 rounded-lg">
                                                                 <Globe className="w-3 h-3 text-[#EECF8F]/80" />
                                                                 {item.ip_address || 'Not available'}
                                                             </span>
-
-                                                            {item.location && (
-                                                                <span className="inline-flex items-center gap-1.5 text-[11px] text-stone-300 bg-white/[0.03] border border-[#ffffff10] px-2.5 py-1 rounded-lg">
-                                                                    <MapPin className="w-3 h-3 text-[#EECF8F]/80" />
-                                                                    {item.location}
-                                                                </span>
-                                                            )}
 
                                                             <span className="inline-flex items-center gap-1.5 text-[11px] text-stone-400 bg-white/[0.03] border border-[#ffffff10] px-2.5 py-1 rounded-lg">
                                                                 <Clock className="w-3 h-3 text-[#EECF8F]/80" />
@@ -882,7 +813,6 @@ export default function MyProfile() {
                                                     </div>
                                                 </div>
 
-                                                {/* Right: Status Pill */}
                                                 <div className="flex items-center justify-end flex-shrink-0">
                                                     <span
                                                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold ${isSuccess
