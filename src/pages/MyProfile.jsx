@@ -1,5 +1,20 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+// import {
+//     UserRound,
+//     Mail,
+//     ShieldCheck,
+//     CalendarDays,
+//     Clock,
+//     KeyRound,
+//     Eye,
+//     EyeOff,
+//     LockKeyhole,
+//     CheckCircle2,
+//     Check,
+//     Camera,
+//     Loader2,
+// } from 'lucide-react';
 import {
     UserRound,
     Mail,
@@ -14,6 +29,12 @@ import {
     Check,
     Camera,
     Loader2,
+    History,
+    Monitor,
+    Smartphone,
+    Globe,
+    MapPin,
+    RefreshCw,
 } from 'lucide-react';
 import { authApi } from '../api/auth.api';
 import { useAuth } from '../context/AuthContext';
@@ -26,6 +47,84 @@ const tabs = [
     { id: 'profile', label: 'Profile Settings', icon: UserRound },
     { id: 'password', label: 'Change Password', icon: KeyRound },
     { id: 'permissions', label: 'Roles & Permissions', icon: ShieldCheck },
+    { id: 'login-history', label: 'Login History', icon: ShieldCheck },
+];
+
+const STATIC_LOGIN_HISTORY = [
+    {
+        id: 1,
+        device: 'Chrome on Windows',
+        device_type: 'desktop',
+        ip_address: '192.168.1.24',
+        location: 'Dubai, UAE',
+        status: 'success',
+        logged_in_at: '2026-11-19T14:56:58Z',
+    },
+    {
+        id: 2,
+        device: 'Safari on iPhone (Mobile)',
+        device_type: 'mobile',
+        ip_address: '94.200.118.42',
+        location: 'Abu Dhabi, UAE',
+        status: 'success',
+        logged_in_at: '2026-11-18T19:12:00Z',
+    },
+    {
+        id: 3,
+        device: 'Edge on Windows',
+        device_type: 'desktop',
+        ip_address: '103.255.6.22',
+        location: 'Sharjah, UAE',
+        status: 'failed',
+        failure_reason: 'Incorrect password',
+        logged_in_at: '2026-11-18T08:40:00Z',
+    },
+    {
+        id: 4,
+        device: 'Chrome on macOS',
+        device_type: 'desktop',
+        ip_address: '86.96.224.15',
+        location: 'Dubai, UAE',
+        status: 'success',
+        logged_in_at: '2026-11-17T11:05:00Z',
+    },
+    {
+        id: 5,
+        device: 'Chrome on Windows',
+        device_type: 'desktop',
+        ip_address: '192.168.1.24',
+        location: 'Dubai, UAE',
+        status: 'success',
+        logged_in_at: '2026-11-19T14:56:58Z',
+    },
+    {
+        id: 6,
+        device: 'Safari on iPhone (Mobile)',
+        device_type: 'mobile',
+        ip_address: '94.200.118.42',
+        location: 'Abu Dhabi, UAE',
+        status: 'success',
+        logged_in_at: '2026-11-18T19:12:00Z',
+    },
+    {
+        id: 7,
+        device: 'Edge on Windows',
+        device_type: 'desktop',
+        ip_address: '103.255.6.22',
+        location: 'Sharjah, UAE',
+        status: 'failed',
+        failure_reason: 'Incorrect password',
+        logged_in_at: '2026-11-18T08:40:00Z',
+    },
+    {
+        id: 8,
+        device: 'Chrome on macOS',
+        device_type: 'desktop',
+        ip_address: '86.96.224.15',
+        location: 'Dubai, UAE',
+        status: 'success',
+        logged_in_at: '2026-11-17T11:05:00Z',
+    },
 ];
 
 export default function MyProfile() {
@@ -59,6 +158,17 @@ export default function MyProfile() {
         confirmPassword: '',
     });
     const [loadingPassword, setLoadingPassword] = useState(false);
+
+    const [loginHistory, setLoginHistory] = useState(STATIC_LOGIN_HISTORY);
+    const [loadingHistory, setLoadingHistory] = useState(false);
+
+    const fetchLoginHistory = () => {
+        setLoadingHistory(true);
+        setTimeout(() => {
+            setLoginHistory(STATIC_LOGIN_HISTORY);
+            setLoadingHistory(false);
+        }, 300);
+    };
 
     const roleSlug = (user?.role?.slug || '').toLowerCase();
     const roleName = (user?.role?.name || '').toLowerCase();
@@ -517,7 +627,7 @@ export default function MyProfile() {
                             <p className="text-xs text-stone-400 mt-1">Access rights assigned to your admin role</p>
                         </div>
                         {isSuperAdmin ? (
-                           <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-full">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-full">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                                 Unrestricted Access
                             </span>
@@ -650,6 +760,149 @@ export default function MyProfile() {
                                 </p>
                             )}
                         </>
+                    )}
+                </div>
+            )}
+
+            {/* ── Login History Tab (Vertical Activity Timeline) ── */}
+            {activeTab === 'login-history' && (
+                <div className="border border-[#ffffff14] rounded-2xl p-5 md:p-7">
+
+                    {/* Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-[#ffffff14]">
+                        <div>
+                            <h2 className="text-base font-semibold text-white">Login History</h2>
+                            <p className="text-xs text-stone-400 mt-0.5">
+                                Chronological sign-in activity and device sessions for your admin account
+                            </p>
+                        </div>
+
+                        <div className="flex items-center gap-2.5">
+                            <span className="text-xs font-semibold text-[#EECF8F] bg-[#EECF8F]/10 border border-[#EECF8F]/20 px-3 py-1.5 rounded-full">
+                                {loginHistory.length} {loginHistory.length === 1 ? 'Session' : 'Sessions'}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={fetchLoginHistory}
+                                disabled={loadingHistory}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EECF8F]/10 border border-[#EECF8F]/30 text-xs font-semibold text-[#EECF8F] hover:bg-[#EECF8F]/20 transition-all disabled:opacity-50 cursor-pointer"
+                            >
+                                <RefreshCw className={`w-3.5 h-3.5 ${loadingHistory ? 'animate-spin' : ''}`} />
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Loading state */}
+                    {loadingHistory ? (
+                        <div className="flex flex-col items-center justify-center py-12 text-stone-400 gap-2.5">
+                            <Loader2 className="w-6 h-6 text-[#EECF8F] animate-spin" />
+                            <p className="text-xs">Loading login history…</p>
+                        </div>
+                    ) : (
+                        /* Vertical Timeline */
+                        <div className="relative pl-6 sm:pl-8 space-y-4 before:content-[''] before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-gradient-to-b before:from-[#EECF8F]/60 before:via-[#660813] before:to-transparent">
+                            {loginHistory.map((item, idx) => {
+                                const isSuccess = (item.status || 'success').toLowerCase() === 'success';
+                                const isLatest = idx === 0 && isSuccess;
+                                const isMobile =
+                                    item.device_type === 'mobile' ||
+                                    /mobile|android|iphone|ipad/i.test(item.device || item.user_agent || '');
+                                const DeviceIcon = isMobile ? Smartphone : Monitor;
+
+                                return (
+                                    <div key={item.id || idx} className="relative group">
+                                        {/* Timeline Node Dot */}
+                                        <span
+                                            className={`absolute -left-6 sm:-left-8 top-5 w-6 h-6 rounded-full flex items-center justify-center border transition-all ${isLatest
+                                                ? 'bg-[#46050D] border-[#EECF8F] shadow-[0_0_12px_rgba(238,207,143,0.35)]'
+                                                : isSuccess
+                                                    ? 'bg-[#0D0C0C] border-[#EECF8F]/50'
+                                                    : 'bg-[#46050D]/70 border-[#660813]'
+                                                }`}
+                                        >
+                                            <span
+                                                className={`w-2 h-2 rounded-full ${isSuccess ? 'bg-[#EECF8F]' : 'bg-red-400'
+                                                    }`}
+                                            />
+                                        </span>
+
+                                        {/* Session Card */}
+                                        <div
+                                            className={`p-4 rounded-xl bg-[#0D0C0C] border transition-all ${isLatest
+                                                ? 'border-[#EECF8F]/30'
+                                                : 'border-[#ffffff10] group-hover:border-[#660813]/80'
+                                                }`}
+                                        >
+                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                {/* Left: Device Icon + Info */}
+                                                <div className="flex items-start gap-3.5 min-w-0">
+                                                    <div className="w-10 h-10 rounded-xl bg-[#46050D]/30 border border-[#660813] flex items-center justify-center flex-shrink-0">
+                                                        <DeviceIcon className="w-4 h-4 text-[#EECF8F]" />
+                                                    </div>
+
+                                                    <div className="min-w-0">
+                                                        <div className="flex items-center gap-2 flex-wrap">
+                                                            <p className="text-sm font-semibold text-white">
+                                                                {item.device || parseDeviceLabel(item.user_agent)}
+                                                            </p>
+
+                                                            {isLatest && (
+                                                                <span className="text-[10px] font-semibold text-[#EECF8F] bg-[#EECF8F]/10 border border-[#EECF8F]/25 px-2 py-0.5 rounded-full">
+                                                                    Current / Latest
+                                                                </span>
+                                                            )}
+                                                        </div>
+
+                                                        {/* Metadata chips */}
+                                                        <div className="flex items-center gap-2 flex-wrap mt-2">
+                                                            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-stone-300 bg-white/[0.03] border border-[#ffffff10] px-2.5 py-1 rounded-lg">
+                                                                <Globe className="w-3 h-3 text-[#EECF8F]/80" />
+                                                                {item.ip_address || 'Not available'}
+                                                            </span>
+
+                                                            {item.location && (
+                                                                <span className="inline-flex items-center gap-1.5 text-[11px] text-stone-300 bg-white/[0.03] border border-[#ffffff10] px-2.5 py-1 rounded-lg">
+                                                                    <MapPin className="w-3 h-3 text-[#EECF8F]/80" />
+                                                                    {item.location}
+                                                                </span>
+                                                            )}
+
+                                                            <span className="inline-flex items-center gap-1.5 text-[11px] text-stone-400 bg-white/[0.03] border border-[#ffffff10] px-2.5 py-1 rounded-lg">
+                                                                <Clock className="w-3 h-3 text-[#EECF8F]/80" />
+                                                                {formatDateTime(item.logged_in_at || item.created_at)}
+                                                            </span>
+                                                        </div>
+
+                                                        {!isSuccess && item.failure_reason && (
+                                                            <p className="text-[11px] text-red-300/90 mt-2">
+                                                                Reason: {item.failure_reason}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                {/* Right: Status Pill */}
+                                                <div className="flex items-center justify-end flex-shrink-0">
+                                                    <span
+                                                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold ${isSuccess
+                                                            ? 'text-[#EECF8F] bg-[#EECF8F]/10 border border-[#EECF8F]/20'
+                                                            : 'text-red-300 bg-[#46050D]/50 border border-[#660813]'
+                                                            }`}
+                                                    >
+                                                        <span
+                                                            className={`w-1.5 h-1.5 rounded-full ${isSuccess ? 'bg-[#EECF8F]' : 'bg-red-400'
+                                                                }`}
+                                                        />
+                                                        {isSuccess ? 'Success' : 'Failed'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
                     )}
                 </div>
             )}
