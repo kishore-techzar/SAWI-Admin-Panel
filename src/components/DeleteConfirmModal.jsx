@@ -13,12 +13,16 @@ export const DeleteConfirmModal = ({
   isOpen,
   onClose,
   onConfirm,
+  onHideInstead,
   title,
   itemName = 'category',
   itemType = 'category', // 'category' | 'subcategory' | 'user'
   description,
+  livePostsCount = 0,
 }) => {
   const [loading, setLoading] = useState(false);
+
+  const hasLivePosts = Number(livePostsCount) > 0;
 
   const handleConfirm = async () => {
     setLoading(true);
@@ -32,10 +36,24 @@ export const DeleteConfirmModal = ({
     }
   };
 
-  const modalTitle = title || `Delete ${itemName}?`;
+  const handleHide = async () => {
+    setLoading(true);
+    try {
+      if (onHideInstead) await onHideInstead();
+      onClose();
+    } catch (error) {
+      console.error('Hide error:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const modalTitle = title || (hasLivePosts ? `Cannot Delete ${itemName}` : `Delete ${itemName}?`);
   const modalDesc =
     description ||
-    `This ${itemType} has no posts. It will be removed from the post form.`;
+    (hasLivePosts
+      ? `This ${itemType} has ${livePostsCount} active live listing${Number(livePostsCount) > 1 ? 's' : ''}. Categories with live listings cannot be deleted. You can hide this category to stop it from appearing in the marketplace feed.`
+      : `This ${itemType} has no active posts. It will be safely removed from the marketplace.`);
   const actionButtonText = `Delete ${itemType.charAt(0).toUpperCase() + itemType.slice(1)}`;
 
   return (
@@ -56,33 +74,59 @@ export const DeleteConfirmModal = ({
         </h2>
 
         {/* Description (Jost 14px, line-height 21px) */}
-        <p className="max-w-[310px] text-[14px] leading-[21px] font-normal text-[#8E8E93] font-['Jost'] mb-[26px]">
+        <p className="max-w-[320px] text-[14px] leading-[21px] font-normal text-[#8E8E93] font-['Jost'] mb-[26px]">
           {modalDesc}
         </p>
 
-        {/* Action Buttons using Common Button component */}
+        {/* Action Buttons */}
         <div className="w-full flex flex-col gap-[10px]">
-          {/* Confirm Delete Button */}
-          <Button
-            variant="primary"
-            size="lg"
-            loading={loading}
-            onClick={handleConfirm}
-            className="w-full h-[44px] rounded-[8px] text-[14px] font-medium"
-          >
-            {actionButtonText}
-          </Button>
+          {hasLivePosts ? (
+            <>
+              {/* If Category has live posts: Block deletion and offer Hide instead */}
+              <Button
+                variant="primary"
+                size="lg"
+                loading={loading}
+                onClick={handleHide}
+                className="w-full h-[44px] rounded-[8px] text-[14px] font-medium"
+              >
+                Hide {itemType.charAt(0).toUpperCase() + itemType.slice(1)} Instead
+              </Button>
 
-          {/* Cancel Button */}
-          <Button
-            variant="stroke"
-            size="lg"
-            disabled={loading}
-            onClick={onClose}
-            className="w-full h-[44px] rounded-[8px] text-[14px] font-medium"
-          >
-            Cancel
-          </Button>
+              <Button
+                variant="stroke"
+                size="lg"
+                disabled={loading}
+                onClick={onClose}
+                className="w-full h-[44px] rounded-[8px] text-[14px] font-medium"
+              >
+                Close
+              </Button>
+            </>
+          ) : (
+            <>
+              {/* If 0 posts: Normal delete allowed */}
+              <Button
+                variant="primary"
+                size="lg"
+                loading={loading}
+                onClick={handleConfirm}
+                className="w-full h-[44px] rounded-[8px] text-[14px] font-medium bg-[#E05364] hover:bg-[#c93f50] border-none"
+              >
+                {actionButtonText}
+              </Button>
+
+              <Button
+                variant="stroke"
+                size="lg"
+                disabled={loading}
+                onClick={onClose}
+                className="w-full h-[44px] rounded-[8px] text-[14px] font-medium"
+              >
+                Cancel
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </Modal>
