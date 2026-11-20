@@ -288,11 +288,24 @@ export default function Categories() {
       showToast(res?.message || `Category is now ${newHideState ? 'hidden' : 'visible'}`, 'info');
 
       setCategories((prev) =>
-        prev.map((c) =>
-          c.id === cat.id
-            ? { ...c, is_hidden: newHideState ? 1 : 0, status: newHideState ? 'inactive' : 'active' }
-            : c
-        )
+        prev.map((c) => {
+          if (c.id === cat.id) {
+            const nextStatus = newHideState ? 'inactive' : 'active';
+            const nextHidden = newHideState ? 1 : 0;
+            return {
+              ...c,
+              is_hidden: nextHidden,
+              status: nextStatus,
+              // Cascade state update to child subcategories in frontend state too!
+              subcategories: (c.subcategories || []).map((sub) => ({
+                ...sub,
+                is_hidden: nextHidden,
+                status: nextStatus,
+              })),
+            };
+          }
+          return c;
+        })
       );
     } catch (error) {
       console.error('Failed to toggle hide category:', error);
@@ -351,10 +364,10 @@ export default function Categories() {
                           <img
                             src={cat.image_url.startsWith('http') ? cat.image_url : `${SERVER_BASE_URL}${cat.image_url}`}
                             alt={cat.name_en}
-                            className="w-7 h-7 rounded-[6px] object-cover border border-white/[0.12] bg-stone-900 shrink-0"
+                            className="w-10 h-10 rounded-[10px] object-cover border border-white/[0.12] bg-stone-900 shrink-0"
                           />
                         ) : (
-                          <div className="w-7 h-7 rounded-[6px] border border-white/[0.08] bg-white/[0.03] flex items-center justify-center text-[11px] text-stone-500 font-medium shrink-0">
+                          <div className="w-9 h-9 rounded-[8px] border border-white/[0.08] bg-white/[0.03] flex items-center justify-center text-[11px] text-stone-500 font-medium shrink-0">
                             {(cat.name_en || cat.name || 'C').charAt(0).toUpperCase()}
                           </div>
                         )}
@@ -456,10 +469,10 @@ export default function Categories() {
                                 <img
                                   src={sub.image_url.startsWith('http') ? sub.image_url : `${SERVER_BASE_URL}${sub.image_url}`}
                                   alt={sub.name_en}
-                                  className="w-5 h-5 rounded-[4px] object-cover border border-white/[0.1] bg-stone-900 shrink-0"
+                                  className="w-7 h-7 rounded-[6px] object-cover border border-white/[0.1] bg-stone-900 shrink-0"
                                 />
                               ) : (
-                                <div className="w-5 h-5 rounded-[4px] border border-white/[0.06] bg-white/[0.02] flex items-center justify-center text-[9px] text-stone-500 font-medium shrink-0">
+                                <div className="w-7 h-7 rounded-[6px] border border-white/[0.06] bg-white/[0.02] flex items-center justify-center text-[9px] text-stone-500 font-medium shrink-0">
                                   {(sub.name_en || 'S').charAt(0).toUpperCase()}
                                 </div>
                               )}
@@ -623,13 +636,14 @@ export default function Categories() {
           })
         }
         onConfirm={handleConfirmDelete}
+        onHideInstead={() => {
+          if (deleteModalState.item) {
+            handleToggleHide(deleteModalState.item);
+          }
+        }}
         itemName={deleteModalState.item?.name_en || deleteModalState.item?.name}
         itemType={deleteModalState.itemType}
-        description={
-          deleteModalState.itemType === 'category'
-            ? 'Deleting this category will deactivate all its subcategories and hide associated listings. Do you want to continue?'
-            : 'Deleting this subcategory will move its existing listings to the parent category. Do you want to continue?'
-        }
+        livePostsCount={deleteModalState.item?.live_posts_count ?? 0}
       />
     </div>
   );
