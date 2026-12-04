@@ -5,7 +5,7 @@ import AdminLayout from '../layout/AdminLayout';
 import Login from '../pages/Login';
 import Dashboard from '../pages/Dashboard';
 import MyProfile from '../pages/MyProfile';
-import Users from '../pages/Users';
+ import Users from '../pages/users/Users';
 import Categories from '../pages/categories/Categories';
 
 export const AppRoutes = () => {

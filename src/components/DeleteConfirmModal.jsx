@@ -62,7 +62,7 @@ export const DeleteConfirmModal = ({
         {/* Circular Delete Icon (60x60, bg: #46050D) */}
         <div className="w-[60px] h-[60px] rounded-full bg-[#46050D] flex items-center justify-center mb-[20px] shadow-lg shadow-[#46050D]/30 border border-[#6b0915]/50">
           <img
-            src="/categories/Deletecategory.svg"
+            src="/Assets/categories/Deletecategory.svg"
             alt="Delete Icon"
             className="w-[30px] h-[30px] object-contain"
           />
