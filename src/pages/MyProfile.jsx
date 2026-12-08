@@ -1,32 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-    UserRound,
-    Mail,
-    ShieldCheck,
-    CalendarDays,
-    Clock,
-    KeyRound,
-    Eye,
-    EyeOff,
-    LockKeyhole,
-    CheckCircle2,
-    Check,
-    Camera,
-    Loader2,
-    History,
-    Monitor,
-    Smartphone,
-    Globe,
-    RefreshCw,
-    MapPin
-} from 'lucide-react';
+import { UserRound, Mail, ShieldCheck, CalendarDays, Clock, KeyRound, Eye, EyeOff, LockKeyhole, CheckCircle2, Check, Camera, Loader2, History, Monitor, Smartphone, Globe, RefreshCw, MapPin } from 'lucide-react';
 import { authApi } from '../api/auth.api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getImageUrl } from '../utils/image';
 import { Modal } from '../components/Modal';
 import { Button } from '../components/Button';
+import { Pagination } from '../components/Pagination';
 
 const tabs = [
     { id: 'profile', label: 'Profile Settings', icon: UserRound },
@@ -122,6 +103,14 @@ export default function MyProfile() {
     // Login history
     const [loginHistory, setLoginHistory] = useState([]);
     const [loadingHistory, setLoadingHistory] = useState(false);
+    const [historyPage, setHistoryPage] = useState(1);
+    const historyLimit = 10;
+    const [historyPagination, setHistoryPagination] = useState({
+        page: 1,
+        limit: 10,
+        total: 0,
+        totalPages: 1,
+    });
 
     const roleSlug = (user?.role?.slug || '').toLowerCase();
     const roleName = (user?.role?.name || '').toLowerCase();
@@ -144,24 +133,35 @@ export default function MyProfile() {
         };
     }, [previewAvatarUrl]);
 
-    const fetchLoginHistory = useCallback(async () => {
+    const fetchLoginHistory = useCallback(async (page = historyPage) => {
         try {
             setLoadingHistory(true);
-            const response = await authApi.getLoginHistory({ limit: 25 });
-            const list = response.data?.history || response.data?.data?.history || [];
+            const response = await authApi.getLoginHistory({ page, limit: historyLimit });
+            const payload = response.data?.data || response.data || {};
+            const list = payload.history || [];
             setLoginHistory(Array.isArray(list) ? list : []);
+            if (payload.pagination) {
+                setHistoryPagination(payload.pagination);
+            } else {
+                setHistoryPagination({
+                    page,
+                    limit: historyLimit,
+                    total: Array.isArray(list) ? list.length : 0,
+                    totalPages: 1,
+                });
+            }
         } catch (err) {
             showToast(err.response?.data?.error?.message || 'Failed to load login history.', 'error');
         } finally {
             setLoadingHistory(false);
         }
-    }, [showToast]);
+    }, [historyPage, showToast]);
 
     useEffect(() => {
         if (activeTab === 'login-history') {
-            fetchLoginHistory();
+            fetchLoginHistory(historyPage);
         }
-    }, [activeTab, fetchLoginHistory]);
+    }, [activeTab, historyPage, fetchLoginHistory]);
 
     const handleAvatarUpload = async (e) => {
         const file = e.target.files?.[0];
@@ -277,34 +277,24 @@ export default function MyProfile() {
 
     const formatDateTime = (date) => {
         if (!date) return 'Not available';
-        if (typeof date === 'string') {
-            const match = date.trim().match(
-                /^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})(?::(\d{2}))?/
-            );
-            if (match) {
-                const [, year, monthIndexStr, day, hourStr, minute] = match;
-                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                const monthName = months[Number(monthIndexStr) - 1] || monthIndexStr;
 
-                const hour24 = Number(hourStr);
-                const period = hour24 >= 12 ? 'PM' : 'AM';
-                const hour12 = String(hour24 % 12 || 12).padStart(2, '0');
+        const parsed = date instanceof Date
+            ? date
+            : typeof date === 'string' && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(date.trim())
+                ? new Date(date.trim().replace(' ', 'T') + '+05:30')
+                : new Date(date);
 
-                return `${day} ${monthName} ${year}, ${hour12}:${minute} ${period}`;
-            }
-        }
-
-        const parsed = new Date(date);
         if (Number.isNaN(parsed.getTime())) return String(date);
 
-        return parsed.toLocaleString('en-GB', {
+        return new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Kolkata',
             day: '2-digit',
             month: 'short',
             year: 'numeric',
             hour: '2-digit',
             minute: '2-digit',
             hour12: true,
-        }).toUpperCase();
+        }).format(parsed).replace(/\b(am|pm)\b/i, (m) => m.toUpperCase());
     };
 
     const passwordFields = [
@@ -748,11 +738,11 @@ export default function MyProfile() {
 
                         <div className="flex items-center gap-2.5">
                             <span className="text-xs font-semibold text-[#EECF8F] bg-[#EECF8F]/10 border border-[#EECF8F]/20 px-3 py-1.5 rounded-full">
-                                {loginHistory.length} {loginHistory.length === 1 ? 'Session' : 'Sessions'}
+                                {historyPagination.total} {historyPagination.total === 1 ? 'Session' : 'Sessions'}
                             </span>
                             <button
                                 type="button"
-                                onClick={fetchLoginHistory}
+                                onClick={() => fetchLoginHistory(historyPage)}
                                 disabled={loadingHistory}
                                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EECF8F]/10 border border-[#EECF8F]/30 text-xs font-semibold text-[#EECF8F] hover:bg-[#EECF8F]/20 transition-all disabled:opacity-50 cursor-pointer"
                             >
@@ -781,7 +771,7 @@ export default function MyProfile() {
                         <div className="relative pl-6 sm:pl-8 space-y-4 before:content-[''] before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-gradient-to-b before:from-[#EECF8F]/60 before:via-[#660813] before:to-transparent">
                             {loginHistory.map((item, idx) => {
                                 const isSuccess = (item.status || 'success').toLowerCase() === 'success';
-                                const isLatest = idx === 0 && isSuccess;
+                                const isLatest = idx === 0 && historyPage === 1 && isSuccess;
                                 const deviceLabel = item.device || parseDeviceLabel(item.user_agent);
                                 const isMobile = /mobile|android|iphone|ipad/i.test(item.user_agent || deviceLabel);
                                 const DeviceIcon = isMobile ? Smartphone : Monitor;
@@ -840,7 +830,7 @@ export default function MyProfile() {
 
                                                             <span className="inline-flex items-center gap-1.5 text-[11px] text-stone-400 bg-white/[0.03] border border-[#ffffff10] px-2.5 py-1 rounded-lg">
                                                                 <Clock className="w-3 h-3 text-[#EECF8F]/80" />
-                                                                {formatDateTime(item.logged_in_at || item.created_at)}
+                                                                {formatDateTime(item.logged_in_at)}
                                                             </span>
                                                         </div>
 
@@ -871,6 +861,18 @@ export default function MyProfile() {
                                     </div>
                                 );
                             })}
+                        </div>
+                    )}
+
+                    {!loadingHistory && historyPagination.total > 0 && (
+                        <div className="mt-6 pt-4 border-t border-[#ffffff10]">
+                            <Pagination
+                                currentPage={historyPagination.page}
+                                totalPages={historyPagination.totalPages}
+                                totalItems={historyPagination.total}
+                                limit={historyPagination.limit}
+                                onPageChange={(page) => setHistoryPage(page)}
+                            />
                         </div>
                     )}
                 </div>
