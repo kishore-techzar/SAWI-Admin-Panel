@@ -5,8 +5,9 @@ import AdminLayout from '../layout/AdminLayout';
 import Login from '../pages/Login';
 import Dashboard from '../pages/Dashboard';
 import MyProfile from '../pages/MyProfile';
- import Users from '../pages/users/Users';
+import Users from '../pages/users/Users';
 import Categories from '../pages/categories/Categories';
+import Posts from '../pages/posts/Posts';
 
 export const AppRoutes = () => {
     return (
@@ -21,6 +22,7 @@ export const AppRoutes = () => {
                 <Route element={<AdminLayout />}>
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/users" element={<Users />} />
+                    <Route path="/posts" element={<Posts />} />
                     <Route path="/categories" element={<Categories />} />
                     <Route path="/profile" element={<MyProfile />} />
                 </Route>

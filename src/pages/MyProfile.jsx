@@ -19,6 +19,7 @@ import {
     Smartphone,
     Globe,
     RefreshCw,
+    MapPin
 } from 'lucide-react';
 import { authApi } from '../api/auth.api';
 import { useAuth } from '../context/AuthContext';
@@ -33,6 +34,39 @@ const tabs = [
     { id: 'permissions', label: 'Roles & Permissions', icon: ShieldCheck },
     { id: 'login-history', label: 'Login History', icon: History },
 ];
+
+const isLocalOrPrivateIp = (ip = '') => {
+    const clean = ip.replace(/^::ffff:/i, '').trim();
+    return (
+        !clean ||
+        clean === '::1' ||
+        clean === '127.0.0.1' ||
+        clean === 'localhost' ||
+        /^10\./.test(clean) ||
+        /^192\.168\./.test(clean) ||
+        /^172\.(1[6-9]|2\d|3[0-1])\./.test(clean)
+    );
+};
+
+const formatLocationLabel = (item) => {
+    if (item?.location && String(item.location).trim()) {
+        return String(item.location).trim();
+    }
+
+    const parts = [item?.city, item?.region, item?.country]
+        .map((v) => (typeof v === 'string' ? v.trim() : ''))
+        .filter(Boolean);
+
+    if (parts.length > 0) {
+        return parts.join(', ');
+    }
+
+    if (isLocalOrPrivateIp(item?.ip_address)) {
+        return 'Local / Private Network';
+    }
+
+    return 'Location unavailable';
+};
 
 const parseDeviceLabel = (userAgent = '') => {
     if (!userAgent) return 'Unknown Device';
@@ -797,6 +831,11 @@ export default function MyProfile() {
                                                             <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-stone-300 bg-white/[0.03] border border-[#ffffff10] px-2.5 py-1 rounded-lg">
                                                                 <Globe className="w-3 h-3 text-[#EECF8F]/80" />
                                                                 {item.ip_address || 'Not available'}
+                                                            </span>
+
+                                                            <span className="inline-flex items-center gap-1.5 text-[11px] text-stone-300 bg-white/[0.03] border border-[#ffffff10] px-2.5 py-1 rounded-lg">
+                                                                <MapPin className="w-3 h-3 text-[#EECF8F]/80" />
+                                                                {formatLocationLabel(item)}
                                                             </span>
 
                                                             <span className="inline-flex items-center gap-1.5 text-[11px] text-stone-400 bg-white/[0.03] border border-[#ffffff10] px-2.5 py-1 rounded-lg">

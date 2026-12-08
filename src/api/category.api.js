@@ -54,4 +54,25 @@ export const categoryApi = {
     });
     return response.data;
   },
+
+  // 7. Dynamic Category Attributes (Form Fields)
+  getAttributes: async (categoryId) => {
+    const response = await api.get(`/categories/${categoryId}/attributes`);
+    return response.data;
+  },
+
+  createAttribute: async (categoryId, payload) => {
+    const response = await api.post(`/categories/${categoryId}/attributes`, payload);
+    return response.data;
+  },
+
+  updateAttribute: async (categoryId, attrId, payload) => {
+    const response = await api.put(`/categories/${categoryId}/attributes/${attrId}`, payload);
+    return response.data;
+  },
+
+  deleteAttribute: async (categoryId, attrId) => {
+    const response = await api.delete(`/categories/${categoryId}/attributes/${attrId}`);
+    return response.data;
+  },
 };
