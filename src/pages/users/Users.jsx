@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, ChevronDown, MoreVertical } from 'lucide-react';
 import { Table } from '../../components/Table';
 import { Badge } from '../../components/Badge';
@@ -17,6 +18,25 @@ export default function Users() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, right: 0, openUp: false });
+  const menuRef = useRef(null);
+
+  // Close the actions menu on outside click, scroll or resize
+  useEffect(() => {
+    if (openMenuId === null) return;
+    const close = () => setOpenMenuId(null);
+    const onMouseDown = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) close();
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [openMenuId]);
   const [viewModal, setViewModal] = useState({ isOpen: false, user: null, loading: false });
   const [suspendModal, setSuspendModal] = useState({
     isOpen: false,
@@ -186,7 +206,19 @@ export default function Users() {
         type="button"
         onClick={(e) => {
           e.stopPropagation();
-          setOpenMenuId(openMenuId === row.id ? null : row.id);
+          if (openMenuId === row.id) {
+            setOpenMenuId(null);
+            return;
+          }
+          const rect = e.currentTarget.getBoundingClientRect();
+          const MENU_HEIGHT = 110;
+          const openUp = window.innerHeight - rect.bottom < MENU_HEIGHT + 16;
+          setMenuPos({
+            top: openUp ? rect.top - 8 : rect.bottom + 8,
+            right: window.innerWidth - rect.right,
+            openUp,
+          });
+          setOpenMenuId(row.id);
         }}
         className="p-1.5 rounded-[8px] border border-white/[0.08] hover:border-white/[0.2] bg-white/[0.02] hover:bg-white/[0.06] text-stone-400 hover:text-white transition-all cursor-pointer"
       >
@@ -194,8 +226,17 @@ export default function Users() {
       </button>
 
       {/* Dropdown Menu */}
-      {openMenuId === row.id && (
-        <div className="absolute right-0 mt-2 w-44 rounded-[12px] bg-[#1C1C1E] border border-white/[0.1] shadow-2xl z-50 py-1.5 text-left">
+      {openMenuId === row.id && createPortal(
+        <div
+          ref={menuRef}
+          style={{
+            position: 'fixed',
+            top: menuPos.top,
+            right: menuPos.right,
+            transform: menuPos.openUp ? 'translateY(-100%)' : 'none',
+          }}
+          className="w-44 rounded-[12px] bg-[#1C1C1E] border border-white/[0.1] shadow-2xl z-[1000] py-1.5 text-left"
+        >
           <button
             type="button"
             onClick={async () => {
@@ -245,7 +286,8 @@ export default function Users() {
               Suspend User
             </button>
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   ),
