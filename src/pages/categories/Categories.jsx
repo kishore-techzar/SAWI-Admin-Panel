@@ -1,4 +1,5 @@
 import { useState, Fragment, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useOutletContext } from 'react-router-dom';
 import { MoreVertical, Plus } from 'lucide-react';
 import { Button } from '../../components/Button';
@@ -20,6 +21,7 @@ export default function Categories() {
     const [categories, setCategories] = useState([]);
     const [loading, setloading] = useState(true);
     const [openMenuId, setOpenMenuId] = useState(null);
+    const [menuPos, setMenuPos] = useState({ top: 0, right: 0, openUp: false });
     const [isCategoryDrawerOpen, setIsCategoryDrawerOpen] = useState(false);
     const [isSubcategoryDrawerOpen, setIsSubcategoryDrawerOpen] = useState(false);
     const [attributesCategory, setAttributesCategory] = useState(null);
@@ -102,19 +104,21 @@ export default function Categories() {
 
 
 
-    // Close dropdown menu when clicking outside
+    // Close dropdown menu on outside click, scroll or resize
     useEffect(() => {
+        if (openMenuId === null) return;
+        const close = () => setOpenMenuId(null);
         const handleOutsideClick = (event) => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
-                setOpenMenuId(null);
-            }
+            if (menuRef.current && !menuRef.current.contains(event.target)) close();
         };
 
-        if (openMenuId !== null) {
-            document.addEventListener('mousedown', handleOutsideClick);
-        }
+        document.addEventListener('mousedown', handleOutsideClick);
+        window.addEventListener('scroll', close, true);
+        window.addEventListener('resize', close);
         return () => {
             document.removeEventListener('mousedown', handleOutsideClick);
+            window.removeEventListener('scroll', close, true);
+            window.removeEventListener('resize', close);
         };
     }, [openMenuId]);
 
@@ -145,9 +149,29 @@ export default function Categories() {
         }
     };
 
-    const toggleMenu = (id, e) => {
+    // Menu is rendered in document.body (portal) with fixed position,
+    // so it is never clipped by the table. Opens upward near the bottom of the screen.
+    const toggleMenu = (id, e, menuHeight = 200) => {
         e.stopPropagation();
-        setOpenMenuId((prev) => (prev === id ? null : id));
+        if (openMenuId === id) {
+            setOpenMenuId(null);
+            return;
+        }
+        const rect = e.currentTarget.getBoundingClientRect();
+        const openUp = window.innerHeight - rect.bottom < menuHeight + 16;
+        setMenuPos({
+            top: openUp ? rect.top - 8 : rect.bottom + 8,
+            right: window.innerWidth - rect.right,
+            openUp,
+        });
+        setOpenMenuId(id);
+    };
+
+    const menuStyle = {
+        position: 'fixed',
+        top: menuPos.top,
+        right: menuPos.right,
+        transform: menuPos.openUp ? 'translateY(-100%)' : 'none',
     };
 
     const handleOpenAddSubcategory = (parentId) => {
@@ -409,10 +433,11 @@ export default function Categories() {
                                             </button>
 
                                             {/* Figma Action Dropdown Menu */}
-                                            {openMenuId === cat.id && (
+                                            {openMenuId === cat.id && createPortal(
                                                 <div
                                                     ref={menuRef}
-                                                    className="absolute right-4 top-[50px] z-40 w-[152px] rounded-[12px] border border-white/[0.14] bg-[#0D0C0C] p-[16px] flex flex-col gap-[14px] text-left select-none animate-in fade-in zoom-in-95 duration-150 shadow-[0px_12px_32px_0px_rgba(0,0,0,0.6)]"
+                                                    style={menuStyle}
+                                                    className="z-[1000] w-[152px] rounded-[12px] border border-white/[0.14] bg-[#0D0C0C] p-[16px] flex flex-col gap-[14px] text-left select-none animate-in fade-in zoom-in-95 duration-150 shadow-[0px_12px_32px_0px_rgba(0,0,0,0.6)]"
                                                 >
                                                     <button
                                                         type="button"
@@ -461,7 +486,8 @@ export default function Categories() {
                                                     >
                                                         Delete category
                                                     </button>
-                                                </div>
+                                                </div>,
+                                                document.body
                                             )}
                                         </td>
                                     </tr>
@@ -513,7 +539,7 @@ export default function Categories() {
                                                     <td className="px-4 align-middle text-right relative">
                                                         <button
                                                             type="button"
-                                                            onClick={(e) => toggleMenu(sub.id, e)}
+                                                            onClick={(e) => toggleMenu(sub.id, e, 130)}
                                                             className={`w-[34px] h-[34px] rounded-[8px] transition-all flex items-center justify-center ml-auto cursor-pointer ${openMenuId === sub.id
                                                                 ? 'bg-white/[0.2] text-white border border-white/[0.3]'
                                                                 : 'bg-white/[0.1] hover:bg-white/[0.18] text-stone-300 hover:text-white'
@@ -523,10 +549,11 @@ export default function Categories() {
                                                             <MoreVertical className="w-4 h-4" />
                                                         </button>
 
-                                                        {openMenuId === sub.id && (
+                                                        {openMenuId === sub.id && createPortal(
                                                             <div
                                                                 ref={menuRef}
-                                                                className="absolute right-4 top-[50px] z-40 w-[152px] rounded-[12px] border border-white/[0.14] bg-[#0D0C0C] p-[16px] flex flex-col gap-[14px] text-left select-none animate-in fade-in zoom-in-95 duration-150 shadow-[0px_12px_32px_0px_rgba(0,0,0,0.6)]"
+                                                                style={menuStyle}
+                                                                className="z-[1000] w-[152px] rounded-[12px] border border-white/[0.14] bg-[#0D0C0C] p-[16px] flex flex-col gap-[14px] text-left select-none animate-in fade-in zoom-in-95 duration-150 shadow-[0px_12px_32px_0px_rgba(0,0,0,0.6)]"
                                                             >
                                                                 <button
                                                                     type="button"
@@ -568,11 +595,10 @@ export default function Categories() {
                                                                     onClick={() => handlePromptDeleteSubcategory(sub, cat.id)}
                                                                     className="text-[13px] font-normal text-[#E05364] hover:text-rose-400 font-['Outfit'] transition-colors text-left cursor-pointer"
                                                                 >
-                                                                    Delete category
+                                                                    Delete subcategory
                                                                 </button>
-
-                                                            </div>
-
+                                                            </div>,
+                                                            document.body
                                                         )}
                                                     </td>
                                                 </tr>
