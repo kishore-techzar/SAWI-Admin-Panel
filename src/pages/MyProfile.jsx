@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UserRound, Mail, ShieldCheck, CalendarDays, Clock, KeyRound, Eye, EyeOff, LockKeyhole, CheckCircle2, Check, Camera, Loader2, History, Monitor, Smartphone, Globe, RefreshCw, MapPin } from 'lucide-react';
+import { UserRound, Mail, ShieldCheck, CalendarDays, Clock, KeyRound, Eye, EyeOff, LockKeyhole, CheckCircle2, Check, Camera, Loader2, History, Monitor, Smartphone, Globe, RefreshCw, MapPin, Trash2 } from 'lucide-react';
 import { authApi } from '../api/auth.api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -8,6 +8,7 @@ import { getImageUrl } from '../utils/image';
 import { Modal } from '../components/Modal';
 import { Button } from '../components/Button';
 import { Pagination } from '../components/Pagination';
+import { DeleteConfirmModal } from '../components/DeleteConfirmModal';
 
 const tabs = [
     { id: 'profile', label: 'Profile Settings', icon: UserRound },
@@ -103,6 +104,8 @@ export default function MyProfile() {
     // Login history
     const [loginHistory, setLoginHistory] = useState([]);
     const [loadingHistory, setLoadingHistory] = useState(false);
+    const [bulkDeletingHistory, setBulkDeletingHistory] = useState(false);
+    const [showDeleteHistoryModal, setShowDeleteHistoryModal] = useState(false);
     const [historyPage, setHistoryPage] = useState(1);
     const historyLimit = 10;
     const [historyPagination, setHistoryPagination] = useState({
@@ -162,6 +165,37 @@ export default function MyProfile() {
             fetchLoginHistory(historyPage);
         }
     }, [activeTab, historyPage, fetchLoginHistory]);
+
+    const deletableHistoryIds = loginHistory
+        .filter((item, idx) => {
+            const isSuccess = (item.status || 'success').toLowerCase() === 'success';
+            const isLatest = idx === 0 && historyPage === 1 && isSuccess;
+            return Boolean(item.id) && !isLatest;
+        })
+        .map((item) => item.id);
+
+    const handleBulkDeleteHistory = async () => {
+        if (deletableHistoryIds.length === 0 || bulkDeletingHistory) return;
+        try {
+            setBulkDeletingHistory(true);
+            await authApi.bulkDeleteLoginHistory(deletableHistoryIds);
+            showToast(
+                `${deletableHistoryIds.length} login history ${deletableHistoryIds.length === 1 ? 'entry' : 'entries'} deleted.`,
+                'success'
+            );
+            const remainingOnPage = loginHistory.length - deletableHistoryIds.length;
+            setShowDeleteHistoryModal(false);
+            if (remainingOnPage <= 0 && historyPage > 1) {
+                setHistoryPage((prev) => prev - 1);
+            } else {
+                await fetchLoginHistory(historyPage);
+            }
+        } catch (err) {
+            showToast(err.response?.data?.error?.message || 'Failed to delete login history.', 'error');
+        } finally {
+            setBulkDeletingHistory(false);
+        }
+    };
 
     const handleAvatarUpload = async (e) => {
         const file = e.target.files?.[0];
@@ -732,11 +766,22 @@ export default function MyProfile() {
                         <div>
                             <h2 className="text-base font-semibold text-white">Login History</h2>
                             <p className="text-xs text-stone-400 mt-0.5">
-                                Chronological sign-in activity and device sessions for your admin account
+                                Chronological sign-in activity and device sessions for your admin account · Automatically deleted after 30 days
                             </p>
                         </div>
 
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            {deletableHistoryIds.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowDeleteHistoryModal(true)}
+                                    disabled={bulkDeletingHistory}
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-xs font-semibold text-red-300 hover:bg-red-500/20 transition-all disabled:opacity-50 cursor-pointer"
+                                >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    Delete All
+                                </button>
+                            )}
                             <span className="text-xs font-semibold text-[#EECF8F] bg-[#EECF8F]/10 border border-[#EECF8F]/20 px-3 py-1.5 rounded-full">
                                 {historyPagination.total} {historyPagination.total === 1 ? 'Session' : 'Sessions'}
                             </span>
@@ -877,6 +922,15 @@ export default function MyProfile() {
                     )}
                 </div>
             )}
+
+            <DeleteConfirmModal
+                isOpen={showDeleteHistoryModal}
+                onClose={() => setShowDeleteHistoryModal(false)}
+                onConfirm={handleBulkDeleteHistory}
+                title="Delete Login History?"
+                itemType="history"
+                description={`Are you sure you want to delete ${deletableHistoryIds.length} older login history ${deletableHistoryIds.length === 1 ? 'entry' : 'entries'} on this page? Your current session will be kept.`}
+            />
         </div>
     );
 }

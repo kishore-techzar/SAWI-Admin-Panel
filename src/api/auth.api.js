@@ -46,6 +46,8 @@ export const authApi = {
     },
 
     getLoginHistory: (params = {}) => api.get('/admin/auth/login-history', { params }),
+    deleteLoginHistoryEntry: (id) => api.delete(`/admin/auth/login-history/${id}`),
+    bulkDeleteLoginHistory: (ids) => api.delete('/admin/auth/login-history', { data: { ids } }),
 
 };
 
