@@ -157,9 +157,9 @@ export default function Users() {
       className: 'w-[14%]',
       render: (row) => (
         <span className="text-[13px] text-stone-300 font-['Jost']">
-          <span className="text-white">{row.livePosts ?? 0} live</span>
+          <span className="text-white">{row.live_posts_count ?? 0} live</span>
           <span className="text-[#8E8E93] mx-1.5">·</span>
-          <span className="text-stone-400">{row.soldPosts ?? 0} sold</span>
+          <span className="text-stone-400">{row.sold_posts_count ?? 0} sold</span>
         </span>
       ),
     },

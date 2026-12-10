@@ -96,7 +96,7 @@ export const UserDetailsDrawer = ({
               <div className="grid grid-cols-4 gap-2.5">
                 <div className="rounded-[12px] border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 flex flex-col gap-1">
                   <span className="text-[16px] font-medium text-white font-['Outfit']">
-                    {user.livePosts ?? 0}
+                    {user.live_posts_count ?? 0}
                   </span>
                   <span className="text-[11px] text-[#8E8E93] font-['Jost']">
                     Live posts
@@ -104,7 +104,7 @@ export const UserDetailsDrawer = ({
                 </div>
                 <div className="rounded-[12px] border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 flex flex-col gap-1">
                   <span className="text-[16px] font-medium text-white font-['Outfit']">
-                    {user.soldPosts ?? 0}
+                    {user.sold_posts_count ?? 0}
                   </span>
                   <span className="text-[11px] text-[#8E8E93] font-['Jost']">
                     Sold
