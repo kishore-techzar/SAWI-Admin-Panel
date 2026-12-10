@@ -176,7 +176,7 @@ export function ManageAttributesDrawer({ isOpen, onClose, category }) {
                 <div className="flex-1 overflow-y-auto p-6 space-y-4">
                     {!isFormOpen ? (
                         <>
-                            <div className="flex items-center justify-between">
+                            {/* <div className="flex items-center justify-between">
                                 <span className="text-[13px] text-stone-400 font-['Jost']">
                                     {attributes.length} custom {attributes.length === 1 ? 'field' : 'fields'} configured
                                 </span>
@@ -190,6 +190,23 @@ export function ManageAttributesDrawer({ isOpen, onClose, category }) {
                                 >
                                     Add Field
                                 </Button>
+                            </div> */}
+
+                            <div className="flex items-center justify-between gap-3">
+                                <span className="text-[13px] text-stone-400 font-['Jost'] whitespace-nowrap shrink-0">
+                                    {attributes.length} custom {attributes.length === 1 ? 'field' : 'fields'} configured
+                                </span>
+
+                                <button
+                                    type="button"
+                                    variant="primary"
+                                    size="sm"
+                                    onClick={openAddForm}
+                                    className="inline-flex items-center justify-center gap-1.5 px-3 h-[34px] text-[12px] font-medium rounded-[8px] shrink-0 whitespace-nowrap"
+                                >
+                                    <Plus className="w-3.5 h-3.5" />
+                                    Add Field
+                                </button>
                             </div>
 
                             {loading ? (

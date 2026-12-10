@@ -444,17 +444,6 @@ export default function Categories() {
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             setOpenMenuId(null);
-                                                            setAttributesCategory(cat);
-                                                        }}
-                                                        className="text-[13px] font-['Jost'] text-stone-200 hover:text-[#EECF8F] text-left transition-colors cursor-pointer"
-                                                    >
-                                                        Manage fields
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            setOpenMenuId(null);
                                                             setEditingCategory(cat);
                                                             setIsCategoryDrawerOpen(true);
                                                         }}
@@ -555,6 +544,21 @@ export default function Categories() {
                                                                 style={menuStyle}
                                                                 className="z-[1000] w-[152px] rounded-[12px] border border-white/[0.14] bg-[#0D0C0C] p-[16px] flex flex-col gap-[14px] text-left select-none animate-in fade-in zoom-in-95 duration-150 shadow-[0px_12px_32px_0px_rgba(0,0,0,0.6)]"
                                                             >
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setOpenMenuId(null);
+                                                                        setAttributesCategory({
+                                                                            ...sub,
+                                                                            parent_id: cat.id,
+                                                                            parent_name: cat.name_en || cat.name,
+                                                                        });
+                                                                    }}
+                                                                    className="text-[13px] font-['Jost'] text-stone-200 hover:text-[#EECF8F] text-left transition-colors cursor-pointer"
+                                                                >
+                                                                    Manage fields
+                                                                </button>
                                                                 <button
                                                                     type="button"
                                                                     onClick={(e) => {
