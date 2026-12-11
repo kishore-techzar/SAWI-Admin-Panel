@@ -209,7 +209,7 @@ export default function Posts() {
                                         </div>
                                     </td>
                                     <td className="px-4 text-stone-300">
-                                        {post.seller_display_name || post.seller_name}
+                                        {post.seller_name}
                                     </td>
                                     <td className="px-4 text-white font-medium">
                                         {post.currency} {Number(post.price).toLocaleString()}

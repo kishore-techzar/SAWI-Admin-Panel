@@ -20,7 +20,7 @@ export const UserDetailsDrawer = ({
 }) => {
   if (!isOpen) return null;
 
-  const displayName = user?.display_name || user?.name || 'User';
+  const userName = user?.name || 'User';
   const joinedDate = user?.created_at
     ? new Date(user.created_at).toLocaleDateString('en-GB', {
         day: 'numeric',
@@ -71,18 +71,18 @@ export const UserDetailsDrawer = ({
                   <img
                     src={user.avatar_url.startsWith('http') ? user.avatar_url : `${SERVER_BASE_URL}${user.avatar_url}`}
                     referrerPolicy="no-referrer"
-                    alt={displayName}
+                    alt={userName}
                     className="w-16 h-16 rounded-full object-cover border border-[#8C7A68]/40 shrink-0"
                   />
                 ) : (
                   <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#8C7A68] to-[#54483C] flex items-center justify-center text-white text-xl font-medium shrink-0 border border-white/[0.12]">
-                    {displayName.charAt(0).toUpperCase()}
+                    {userName.charAt(0).toUpperCase()}
                   </div>
                 )}
 
                 <div className="flex flex-col gap-1.5">
                   <h3 className="text-[23.4px] leading-none font-normal text-white font-['Outfit']">
-                    {displayName}
+                    {userName}
                   </h3>
                   <div className="flex items-center gap-2 text-[12px] text-[#8E8E93] font-['Jost']">
                     <span>Member since {joinedDate}</span>

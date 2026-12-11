@@ -72,7 +72,7 @@ export function PostDetailsDrawer({ isOpen, onClose, post, onRemove, onDismissRe
                     <div className="space-y-3 pt-2 border-t border-white/[0.08] text-[13px] font-['Jost']">
                         <div className="flex justify-between">
                             <span className="text-stone-400">Seller</span>
-                            <span className="text-white font-medium">{post.seller_display_name || post.seller_name}</span>
+                            <span className="text-white font-medium">{post.seller_name}</span>
                         </div>
                         <div className="flex justify-between">
                             <span className="text-stone-400">Category</span>
