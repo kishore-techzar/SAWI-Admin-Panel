@@ -1,10 +1,21 @@
-import { X, Trash2, CheckCircle } from 'lucide-react';
+import { useState } from 'react';
+import { X, Trash2, CheckCircle, Play } from 'lucide-react';
 import { SERVER_BASE_URL } from '../../api/axios';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
+import { MediaPreviewModal } from './MediaPreviewModal';
 
 export function PostDetailsDrawer({ isOpen, onClose, post, onRemove, onDismissReports }) {
+    // Index of the photo/video open in the preview modal (null = closed)
+    const [previewIndex, setPreviewIndex] = useState(null);
+
     if (!isOpen || !post) return null;
+
+    const media = (post.images || []).map((img) => ({
+        id: img.id,
+        url: img.image_url.startsWith('http') ? img.image_url : `${SERVER_BASE_URL}${img.image_url}`,
+        isVideo: /\.(mp4|mov|avi|mkv|webm)$/i.test(img.image_url),
+    }));
 
     return (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm">
@@ -23,16 +34,27 @@ export function PostDetailsDrawer({ isOpen, onClose, post, onRemove, onDismissRe
 
                 {/* Body */}
                 <div className="flex-1 overflow-y-auto p-6 space-y-5">
-                    {/* Images */}
-                    {post.images?.length > 0 && (
+                    {/* Images & Videos (click to enlarge) */}
+                    {media.length > 0 && (
                         <div className="grid grid-cols-3 gap-2">
-                            {post.images.slice(0, 3).map((img) => (
-                                <img
-                                    key={img.id}
-                                    src={img.image_url.startsWith('http') ? img.image_url : `${SERVER_BASE_URL}${img.image_url}`}
-                                    alt={post.title}
-                                    className="w-full h-24 rounded-[10px] object-cover border border-white/[0.1] bg-stone-900"
-                                />
+                            {media.map((item, i) => (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => setPreviewIndex(i)}
+                                    className="relative h-24 rounded-[10px] overflow-hidden border border-white/[0.1] bg-stone-900 cursor-pointer hover:border-[#EECF8F]/60"
+                                >
+                                    {item.isVideo ? (
+                                        <>
+                                            <video src={item.url} preload="metadata" muted className="w-full h-full object-cover" />
+                                            <span className="absolute inset-0 flex items-center justify-center bg-black/30">
+                                                <Play className="w-6 h-6 text-white fill-white" />
+                                            </span>
+                                        </>
+                                    ) : (
+                                        <img src={item.url} alt={post.title} className="w-full h-full object-cover" />
+                                    )}
+                                </button>
                             ))}
                         </div>
                     )}
@@ -141,6 +163,16 @@ export function PostDetailsDrawer({ isOpen, onClose, post, onRemove, onDismissRe
                     )}
                 </div>
             </div>
+
+            {previewIndex !== null && (
+                <MediaPreviewModal
+                    media={media}
+                    index={previewIndex}
+                    title={post.title}
+                    onChange={setPreviewIndex}
+                    onClose={() => setPreviewIndex(null)}
+                />
+            )}
         </div>
     );
 }
