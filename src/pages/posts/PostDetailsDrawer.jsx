@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { X, Trash2, CheckCircle } from 'lucide-react';
 import { SERVER_BASE_URL } from '../../api/axios';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 
 export function PostDetailsDrawer({ isOpen, onClose, post, onRemove, onDismissReports }) {
+    const [previewMedia, setPreviewMedia] = useState(null);
+
     if (!isOpen || !post) return null;
 
     return (
@@ -33,15 +36,16 @@ export function PostDetailsDrawer({ isOpen, onClose, post, onRemove, onDismissRe
                                     <video
                                         key={img.id}
                                         src={url}
-                                        controls
-                                        className="w-full h-24 rounded-[10px] object-cover border border-white/[0.1] bg-stone-900"
+                                        onClick={() => setPreviewMedia({ url, isVideo: true })}
+                                        className="w-full h-24 rounded-[10px] object-cover border border-white/[0.1] bg-stone-900 cursor-pointer hover:opacity-90"
                                     />
                                 ) : (
                                     <img
                                         key={img.id}
                                         src={url}
                                         alt={post.title}
-                                        className="w-full h-24 rounded-[10px] object-cover border border-white/[0.1] bg-stone-900"
+                                        onClick={() => setPreviewMedia({ url, isVideo: false })}
+                                        className="w-full h-24 rounded-[10px] object-cover border border-white/[0.1] bg-stone-900 cursor-pointer hover:opacity-90"
                                     />
                                 );
                             })}
@@ -152,6 +156,41 @@ export function PostDetailsDrawer({ isOpen, onClose, post, onRemove, onDismissRe
                     )}
                 </div>
             </div>
+
+            {/* Large Media Preview Modal */}
+            {previewMedia && (
+                <div
+                    className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+                    onClick={() => setPreviewMedia(null)}
+                >
+                    <div
+                        className="relative max-w-4xl w-full max-h-[85vh] flex items-center justify-center"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setPreviewMedia(null)}
+                            className="absolute -top-10 right-0 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                        {previewMedia.isVideo ? (
+                            <video
+                                src={previewMedia.url}
+                                controls
+                                autoPlay
+                                className="max-h-[80vh] w-full rounded-xl bg-black"
+                            />
+                        ) : (
+                            <img
+                                src={previewMedia.url}
+                                alt={post.title}
+                                className="max-h-[80vh] max-w-full rounded-xl object-contain"
+                            />
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
