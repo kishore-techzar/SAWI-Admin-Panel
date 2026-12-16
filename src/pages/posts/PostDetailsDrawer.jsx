@@ -23,17 +23,28 @@ export function PostDetailsDrawer({ isOpen, onClose, post, onRemove, onDismissRe
 
                 {/* Body */}
                 <div className="flex-1 overflow-y-auto p-6 space-y-5">
-                    {/* Images */}
+                    {/* Images & Video */}
                     {post.images?.length > 0 && (
                         <div className="grid grid-cols-3 gap-2">
-                            {post.images.slice(0, 3).map((img) => (
-                                <img
-                                    key={img.id}
-                                    src={img.image_url.startsWith('http') ? img.image_url : `${SERVER_BASE_URL}${img.image_url}`}
-                                    alt={post.title}
-                                    className="w-full h-24 rounded-[10px] object-cover border border-white/[0.1] bg-stone-900"
-                                />
-                            ))}
+                            {post.images.slice(0, 3).map((img) => {
+                                const url = img.image_url.startsWith('http') ? img.image_url : `${SERVER_BASE_URL}${img.image_url}`;
+                                const isVideo = /\.(mp4|mov|avi|mkv|webm)$/i.test(img.image_url);
+                                return isVideo ? (
+                                    <video
+                                        key={img.id}
+                                        src={url}
+                                        controls
+                                        className="w-full h-24 rounded-[10px] object-cover border border-white/[0.1] bg-stone-900"
+                                    />
+                                ) : (
+                                    <img
+                                        key={img.id}
+                                        src={url}
+                                        alt={post.title}
+                                        className="w-full h-24 rounded-[10px] object-cover border border-white/[0.1] bg-stone-900"
+                                    />
+                                );
+                            })}
                         </div>
                     )}
 
