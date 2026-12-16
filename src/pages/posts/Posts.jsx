@@ -280,13 +280,13 @@ export default function Posts() {
             </div>
 
             {/* Pagination */}
-            {pagination.totalPages > 1 && (
-                <Pagination
-                    currentPage={currentPage}
-                    totalPages={pagination.totalPages}
-                    onPageChange={(p) => fetchPosts(p)}
-                />
-            )}
+            <Pagination
+                currentPage={currentPage}
+                totalPages={pagination.totalPages}
+                totalItems={pagination.total}
+                limit={pagination.limit}
+                onPageChange={(p) => fetchPosts(p)}
+            />
 
             {/* Side Drawer */}
             <PostDetailsDrawer
