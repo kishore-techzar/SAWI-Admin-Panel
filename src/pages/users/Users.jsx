@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, ChevronDown, MoreVertical } from 'lucide-react';
+import { Search, ChevronDown, MoreVertical, BadgeCheck } from 'lucide-react';
 import { Table } from '../../components/Table';
 import { Badge } from '../../components/Badge';
 import { Modal } from '../../components/Modal';
@@ -56,7 +56,7 @@ export default function Users() {
           setSuspensionReasons(res.data.reasons);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const fetchUsers = async () => {
@@ -105,8 +105,11 @@ export default function Users() {
             </div>
           )}
           <div className="flex flex-col">
-            <span className="text-[14px] font-medium text-white font-['Outfit']">
+            <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-white font-['Outfit']">
               {row.name}
+              {row.profile_completed_at && (
+                <BadgeCheck className="w-4 h-4 text-sky-400 shrink-0" title="Profile Completed" />
+              )}
             </span>
             <span className="text-[12px] text-[#8E8E93] font-['Jost']">
               {row.email}
@@ -126,6 +129,19 @@ export default function Users() {
       ),
     },
     {
+      key: 'login_via',
+      label: 'LOGIN VIA',
+      className: 'w-[10%]',
+      render: (row) => {
+        const provider = row.auth_provider === 'google' ? 'Google' : row.auth_provider === 'apple' ? 'Apple' : 'Email';
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border border-white/[0.1] bg-white/[0.04] text-stone-300 font-['Jost']">
+            {provider}
+          </span>
+        );
+      },
+    },
+    {
       key: 'joined',
       label: 'JOINED',
       className: 'w-[12%]',
@@ -133,10 +149,10 @@ export default function Users() {
         <span className="text-[13px] text-[#8E8E93] font-['Jost']">
           {row.created_at
             ? new Date(row.created_at).toLocaleDateString('en-GB', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              })
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })
             : '—'}
         </span>
       ),
@@ -194,109 +210,109 @@ export default function Users() {
         />
       ),
     },
-   
-    {
-  key: 'actions',
-  label: '',
-  className: 'w-[48px] text-right',
-  render: (row) => (
-    <div className="relative inline-block text-left">
-      {/* 3 Dots Button */}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          if (openMenuId === row.id) {
-            setOpenMenuId(null);
-            return;
-          }
-          const rect = e.currentTarget.getBoundingClientRect();
-          const MENU_HEIGHT = 110;
-          const openUp = window.innerHeight - rect.bottom < MENU_HEIGHT + 16;
-          setMenuPos({
-            top: openUp ? rect.top - 8 : rect.bottom + 8,
-            right: window.innerWidth - rect.right,
-            openUp,
-          });
-          setOpenMenuId(row.id);
-        }}
-        className="p-1.5 rounded-[8px] border border-white/[0.08] hover:border-white/[0.2] bg-white/[0.02] hover:bg-white/[0.06] text-stone-400 hover:text-white transition-all cursor-pointer"
-      >
-        <MoreVertical className="w-4 h-4" />
-      </button>
 
-      {/* Dropdown Menu */}
-      {openMenuId === row.id && createPortal(
-        <div
-          ref={menuRef}
-          style={{
-            position: 'fixed',
-            top: menuPos.top,
-            right: menuPos.right,
-            transform: menuPos.openUp ? 'translateY(-100%)' : 'none',
-          }}
-          className="w-44 rounded-[12px] bg-[#1C1C1E] border border-white/[0.1] shadow-2xl z-[1000] py-1.5 text-left"
-        >
+    {
+      key: 'actions',
+      label: '',
+      className: 'w-[48px] text-right',
+      render: (row) => (
+        <div className="relative inline-block text-left">
+          {/* 3 Dots Button */}
           <button
             type="button"
-            onClick={async () => {
-              setOpenMenuId(null);
-              setViewModal({ isOpen: true, user: null, loading: true });
-              try {
-                const res = await userApi.getUserById(row.id);
-                if (res.success) {
-                  setViewModal({ isOpen: true, user: res.data, loading: false });
-                }
-              } catch (err) {
-                showToast(err.response?.data?.error?.message || 'Failed to load user details', 'error');
-                setViewModal({ isOpen: false, user: null, loading: false });
+            onClick={(e) => {
+              e.stopPropagation();
+              if (openMenuId === row.id) {
+                setOpenMenuId(null);
+                return;
               }
+              const rect = e.currentTarget.getBoundingClientRect();
+              const MENU_HEIGHT = 110;
+              const openUp = window.innerHeight - rect.bottom < MENU_HEIGHT + 16;
+              setMenuPos({
+                top: openUp ? rect.top - 8 : rect.bottom + 8,
+                right: window.innerWidth - rect.right,
+                openUp,
+              });
+              setOpenMenuId(row.id);
             }}
-            className="w-full px-4 py-2 text-[13px] text-stone-200 hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
+            className="p-1.5 rounded-[8px] border border-white/[0.08] hover:border-white/[0.2] bg-white/[0.02] hover:bg-white/[0.06] text-stone-400 hover:text-white transition-all cursor-pointer"
           >
-            View Details
+            <MoreVertical className="w-4 h-4" />
           </button>
 
-          {row.status === 'suspended' ? (
-            <button
-              type="button"
-              onClick={async () => {
-                setOpenMenuId(null);
-                try {
-                  await userApi.reinstateUser(row.id);
-                  showToast('User reinstated successfully', 'success');
-                  fetchUsers();
-                } catch (err) {
-                  showToast(err.response?.data?.error?.message || 'Failed to reinstate user', 'error');
-                }
+          {/* Dropdown Menu */}
+          {openMenuId === row.id && createPortal(
+            <div
+              ref={menuRef}
+              style={{
+                position: 'fixed',
+                top: menuPos.top,
+                right: menuPos.right,
+                transform: menuPos.openUp ? 'translateY(-100%)' : 'none',
               }}
-              className="w-full px-4 py-2 text-[13px] text-emerald-400 hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
+              className="w-44 rounded-[12px] bg-[#1C1C1E] border border-white/[0.1] shadow-2xl z-[1000] py-1.5 text-left"
             >
-              Reinstate User
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setOpenMenuId(null);
-                setSuspendModal({ isOpen: true, user: row, reason: '', loading: false });
-              }}
-              className="w-full px-4 py-2 text-[13px] text-rose-400 hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
-            >
-              Suspend User
-            </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  setOpenMenuId(null);
+                  setViewModal({ isOpen: true, user: null, loading: true });
+                  try {
+                    const res = await userApi.getUserById(row.id);
+                    if (res.success) {
+                      setViewModal({ isOpen: true, user: res.data, loading: false });
+                    }
+                  } catch (err) {
+                    showToast(err.response?.data?.error?.message || 'Failed to load user details', 'error');
+                    setViewModal({ isOpen: false, user: null, loading: false });
+                  }
+                }}
+                className="w-full px-4 py-2 text-[13px] text-stone-200 hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
+              >
+                View Details
+              </button>
+
+              {row.status === 'suspended' ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setOpenMenuId(null);
+                    try {
+                      await userApi.reinstateUser(row.id);
+                      showToast('User reinstated successfully', 'success');
+                      fetchUsers();
+                    } catch (err) {
+                      showToast(err.response?.data?.error?.message || 'Failed to reinstate user', 'error');
+                    }
+                  }}
+                  className="w-full px-4 py-2 text-[13px] text-emerald-400 hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
+                >
+                  Reinstate User
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenMenuId(null);
+                    setSuspendModal({ isOpen: true, user: row, reason: '', loading: false });
+                  }}
+                  className="w-full px-4 py-2 text-[13px] text-rose-400 hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
+                >
+                  Suspend User
+                </button>
+              )}
+            </div>,
+            document.body
           )}
-        </div>,
-        document.body
-      )}
-    </div>
-  ),
-},
+        </div>
+      ),
+    },
   ];
 
   return (
     <div className="w-full space-y-6">
-     
+
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
