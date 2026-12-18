@@ -20,8 +20,17 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
 
     const { user } = useAuth();
 
+    const routeMap = {
+        Dashboard: '/dashboard',
+        Users: '/users',
+        Posts: '/posts',
+        Categories: '/categories',
+        'Reported Content': '/reported-content',
+    };
+
     const handleNavClick = (name) => {
         if (setActiveItem) setActiveItem(name);
+        if (routeMap[name]) navigate(routeMap[name]);
         if (onClose && window.innerWidth < 1024) {
             onClose();
         }

@@ -8,6 +8,7 @@ import MyProfile from '../pages/MyProfile';
 import Users from '../pages/users/Users';
 import Categories from '../pages/categories/Categories';
 import Posts from '../pages/posts/Posts';
+import ReportedContent from '../pages/ReportedContent';
 
 export const AppRoutes = () => {
     return (
@@ -24,6 +25,7 @@ export const AppRoutes = () => {
                     <Route path="/users" element={<Users />} />
                     <Route path="/posts" element={<Posts />} />
                     <Route path="/categories" element={<Categories />} />
+                    <Route path="/reported-content" element={<ReportedContent />} />
                     <Route path="/profile" element={<MyProfile />} />
                 </Route>
             </Route>
