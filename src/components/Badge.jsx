@@ -22,6 +22,21 @@ export const Badge = ({ status = 'Live', className = '' }) => {
     );
   }
 
+  if (normalized === 'sold') {
+    return (
+      <span
+        className={`
+          inline-flex items-center justify-center h-[23px] px-[10px] rounded-[10px] text-[11px] 
+          font-medium font-['Outfit'] border select-none
+          bg-emerald-500/10 border-emerald-500/40 text-emerald-400
+          ${className}
+        `}
+      >
+        Sold
+      </span>
+    );
+  }
+
   // Exact Figma "Live" Spec:
   // width: ~44px, height: 23px, border-radius: 10px, border: 1px solid rgba(238, 207, 143, 0.5)
   return (
