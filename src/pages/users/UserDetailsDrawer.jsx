@@ -1,4 +1,4 @@
-import { X, Ban, CheckCircle } from 'lucide-react';
+import { X, Ban, CheckCircle, BadgeCheck } from 'lucide-react';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { SERVER_BASE_URL } from '../../api/axios';
@@ -81,8 +81,11 @@ export const UserDetailsDrawer = ({
                 )}
 
                 <div className="flex flex-col gap-1.5">
-                  <h3 className="text-[23.4px] leading-none font-normal text-white font-['Outfit']">
+                  <h3 className="inline-flex items-center gap-2 text-[23.4px] leading-none font-normal text-white font-['Outfit']">
                     {userName}
+                    {user?.profile_completed_at && (
+                      <BadgeCheck className="w-5 h-5 text-emerald-400 shrink-0" title="Profile Completed" />
+                    )}
                   </h3>
                   <div className="flex items-center gap-2 text-[12px] text-[#8E8E93] font-['Jost']">
                     <span>Member since {joinedDate}</span>

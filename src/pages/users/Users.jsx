@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, ChevronDown, MoreVertical } from 'lucide-react';
+import { Search, ChevronDown, MoreVertical, BadgeCheck } from 'lucide-react';
 import { Table } from '../../components/Table';
 import { Badge } from '../../components/Badge';
 import { Modal } from '../../components/Modal';
@@ -105,8 +105,11 @@ export default function Users() {
             </div>
           )}
           <div className="flex flex-col">
-            <span className="text-[14px] font-medium text-white font-['Outfit']">
+            <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-white font-['Outfit']">
               {row.name}
+              {row.profile_completed_at && (
+                <BadgeCheck className="w-4 h-4 text-emerald-400 shrink-0" title="Profile Completed" />
+              )}
             </span>
             <span className="text-[12px] text-[#8E8E93] font-['Jost']">
               {row.email}
@@ -124,6 +127,19 @@ export default function Users() {
           {row.phone || '—'}
         </span>
       ),
+    },
+    {
+      key: 'login_via',
+      label: 'LOGIN VIA',
+      className: 'w-[10%]',
+      render: (row) => {
+        const provider = row.auth_provider === 'google' ? 'Google' : row.auth_provider === 'apple' ? 'Apple' : 'Email';
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border border-white/[0.1] bg-white/[0.04] text-stone-300 font-['Jost']">
+            {provider}
+          </span>
+        );
+      },
     },
     {
       key: 'joined',
