@@ -70,8 +70,8 @@ export function PostDetailsDrawer({ isOpen, onClose, post, onRemove, onDismissRe
                         <Badge status={post.status === 'active' ? 'active' : post.status} />
                     </div>
 
-                    {/* 4 Stat Cards */}
-                    <div className="grid grid-cols-4 gap-2.5">
+                    {/* 3 Stat Cards */}
+                    <div className="grid grid-cols-3 gap-2.5">
                         <div className="p-3 rounded-[10px] border border-white/[0.08] bg-white/[0.02]">
                             <p className="text-[16px] font-semibold text-white">{post.views_count ?? 0}</p>
                             <p className="text-[11px] text-stone-400">Views</p>
@@ -79,10 +79,6 @@ export function PostDetailsDrawer({ isOpen, onClose, post, onRemove, onDismissRe
                         <div className="p-3 rounded-[10px] border border-white/[0.08] bg-white/[0.02]">
                             <p className="text-[16px] font-semibold text-white">{post.likes_count ?? 0}</p>
                             <p className="text-[11px] text-stone-400">Likes</p>
-                        </div>
-                        <div className="p-3 rounded-[10px] border border-white/[0.08] bg-white/[0.02]">
-                            <p className="text-[16px] font-semibold text-white">{post.comments_count ?? 0}</p>
-                            <p className="text-[11px] text-stone-400">Comments</p>
                         </div>
                         <div className="p-3 rounded-[10px] border border-white/[0.08] bg-white/[0.02]">
                             <p className="text-[16px] font-semibold text-red-400">{post.reports_count ?? 0}</p>

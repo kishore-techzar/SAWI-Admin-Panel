@@ -351,10 +351,10 @@ export default function Categories() {
                     padding: '10px 14px',
                 }}
             >
-                <div className="w-full overflow-x-auto overflow-y-visible">
+                <div className="w-full overflow-x-auto max-h-[calc(100vh-260px)] overflow-y-auto">
                     <table className="w-full text-left border-collapse table-auto min-w-[700px]">
                         {/* Table Header */}
-                        <thead>
+                        <thead className="sticky top-0 bg-[#0D0C0C] z-10">
                             <tr className="border-b border-white/[0.08] h-[30px]">
                                 <th className="pb-2 text-[11px] font-medium font-['Outfit'] text-[#8E8E93] uppercase tracking-wider select-none px-4 w-[40%]">
                                     CATEGORY

@@ -59,10 +59,10 @@ export const Table = ({
         padding: '14px',
       }}
     >
-      <div className="w-full overflow-x-auto">
+      <div className="w-full overflow-x-auto max-h-[calc(100vh-260px)] overflow-y-auto">
         <table className="w-full text-left border-collapse table-auto">
           {/* Header Row (height: 27px) */}
-          <thead>
+          <thead className="sticky top-0 bg-[#0D0C0C] z-10">
             <tr className="border-b border-white/[0.08] h-[27px]">
               {columns.map((col, idx) => (
                 <th

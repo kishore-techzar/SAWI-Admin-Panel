@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search, MoreVertical } from 'lucide-react';
 import { postApi } from '../../api/post.api';
 import { SERVER_BASE_URL } from '../../api/axios';
@@ -8,12 +9,13 @@ import { useToast } from '../../context/ToastContext';
 import { PostDetailsDrawer } from './PostDetailsDrawer';
 
 export default function Posts() {
+    const [searchParams] = useSearchParams();
     const { showToast } = useToast();
     const [posts, setPosts] = useState([]);
     const [counts, setCounts] = useState({ all: 0, live: 0, sold: 0, reported: 0 });
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('all');
-    const [search, setSearch] = useState('');
+    const [search, setSearch] = useState(() => searchParams.get('search') || '');
     const [sortBy, setSortBy] = useState('newest');
     const [currentPage, setCurrentPage] = useState(1);
     const [pagination, setPagination] = useState({ total: 0, totalPages: 1, limit: 10 });
@@ -150,16 +152,15 @@ export default function Posts() {
             </div>
 
             {/* Table */}
-            <div className="rounded-[12px] border border-white/[0.08] bg-white/[0.02] overflow-visible">
+            <div className="rounded-[12px] border border-white/[0.08] bg-white/[0.02] max-h-[calc(100vh-290px)] overflow-y-auto overflow-x-auto">
                 <table className="w-full text-left border-collapse">
-                    <thead>
+                    <thead className="sticky top-0 bg-[#0D0C0C] z-10">
                         <tr className="border-b border-white/[0.08] h-[38px] text-[11px] font-['Outfit'] text-[#8E8E93] uppercase tracking-wider">
                             <th className="px-4">POST</th>
                             <th className="px-4">SELLER</th>
                             <th className="px-4">PRICE</th>
                             <th className="px-4">STATUS</th>
                             <th className="px-4">LIKES</th>
-                            <th className="px-4">COMMENTS</th>
                             <th className="px-4">REPORTS</th>
                             <th className="px-4">POSTED</th>
                             <th className="px-4 text-right"></th>
@@ -168,13 +169,13 @@ export default function Posts() {
                     <tbody className="divide-y divide-white/[0.06] text-[13px] font-['Jost']">
                         {loading ? (
                             <tr>
-                                <td colSpan={9} className="py-12 text-center text-stone-400">
+                                <td colSpan={8} className="py-12 text-center text-stone-400">
                                     Loading posts...
                                 </td>
                             </tr>
                         ) : posts.length === 0 ? (
                             <tr>
-                                <td colSpan={9} className="py-12 text-center text-stone-400">
+                                <td colSpan={8} className="py-12 text-center text-stone-400">
                                     No posts found
                                 </td>
                             </tr>
@@ -218,7 +219,6 @@ export default function Posts() {
                                         <Badge status={post.status === 'active' ? 'active' : post.status} />
                                     </td>
                                     <td className="px-4 text-stone-300">{post.likes_count ?? 0}</td>
-                                    <td className="px-4 text-stone-300">{post.comments_count ?? 0}</td>
                                     <td className="px-4">
                                         {post.reports_count > 0 ? (
                                             <span className="text-red-400 font-medium">{post.reports_count} reports</span>

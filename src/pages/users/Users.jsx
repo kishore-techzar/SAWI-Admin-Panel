@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { Search, ChevronDown, MoreVertical, BadgeCheck } from 'lucide-react';
 import { Table } from '../../components/Table';
@@ -11,11 +12,14 @@ import { SERVER_BASE_URL } from '../../api/axios';
 import { UserDetailsDrawer } from './UserDetailsDrawer';
 
 export default function Users() {
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
   const [users, setUsers] = useState([]);
+  const [pagination, setPagination] = useState({ total: 0, totalPages: 1, limit: 10 });
   const [loading, setLoading] = useState(false);
   const [openMenuId, setOpenMenuId] = useState(null);
   const [menuPos, setMenuPos] = useState({ top: 0, right: 0, openUp: false });
@@ -69,6 +73,13 @@ export default function Users() {
       const res = await userApi.getUsers(params);
       if (res.success && res.data?.users) {
         setUsers(res.data.users);
+        if (res.data.pagination) {
+          setPagination({
+            total: res.data.pagination.total ?? res.data.users.length,
+            totalPages: res.data.pagination.totalPages ?? 1,
+            limit: res.data.pagination.limit ?? 10,
+          });
+        }
       }
     } catch (err) {
       console.error('Failed to fetch users:', err);
@@ -311,7 +322,7 @@ export default function Users() {
   ];
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
      
 
       {/* Filter and Search Bar */}
@@ -331,37 +342,55 @@ export default function Users() {
         </div>
 
         {/* Status Dropdown */}
-        <div className="relative shrink-0">
-          <button
-            type="button"
-            className="h-[40px] px-3.5 rounded-[10px] bg-black/40 border border-white/[0.08] text-stone-300 text-[13px] font-['Jost'] flex items-center gap-2 hover:border-white/[0.2] transition-colors"
-          >
-            <span>Status: All</span>
-            <ChevronDown className="w-3.5 h-3.5 text-stone-500" />
-          </button>
-        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setCurrentPage(1);
+          }}
+          className="h-[40px] px-3.5 rounded-[10px] bg-[#121010] border border-white/[0.08] text-stone-300 text-[13px] font-['Jost'] outline-none focus:border-[#46050D] cursor-pointer"
+        >
+          <option value="All">Status: All</option>
+          <option value="Active">Status: Active</option>
+          <option value="Suspended">Status: Suspended</option>
+        </select>
 
         {/* Sort Dropdown */}
-        <div className="relative shrink-0">
-          <button
-            type="button"
-            className="h-[40px] px-3.5 rounded-[10px] bg-black/40 border border-white/[0.08] text-stone-300 text-[13px] font-['Jost'] flex items-center gap-2 hover:border-white/[0.2] transition-colors"
-          >
-            <span>Sort: Newest</span>
-            <ChevronDown className="w-3.5 h-3.5 text-stone-500" />
-          </button>
-        </div>
+        <select
+          value={sortBy}
+          onChange={(e) => {
+            setSortBy(e.target.value);
+            setCurrentPage(1);
+          }}
+          className="h-[40px] px-3.5 rounded-[10px] bg-[#121010] border border-white/[0.08] text-stone-300 text-[13px] font-['Jost'] outline-none focus:border-[#46050D] cursor-pointer"
+        >
+          <option value="newest">Sort: Newest</option>
+          <option value="oldest">Sort: Oldest</option>
+          <option value="name_asc">Sort: Name A-Z</option>
+        </select>
       </div>
 
       {/* Reusable Common Table Component with Built-in Pagination */}
       <Table
         columns={columns}
         data={filteredUsers}
+        onRowClick={async (row) => {
+          setViewModal({ isOpen: true, user: null, loading: true });
+          try {
+            const res = await userApi.getUserById(row.id);
+            if (res.success) {
+              setViewModal({ isOpen: true, user: res.data, loading: false });
+            }
+          } catch (err) {
+            showToast(err.response?.data?.error?.message || 'Failed to load user details', 'error');
+            setViewModal({ isOpen: false, user: null, loading: false });
+          }
+        }}
         pagination={{
           currentPage,
-          totalPages: 10,
-          totalItems: 12480,
-          itemsPerPage: 7,
+          totalPages: pagination.totalPages,
+          totalItems: pagination.total,
+          itemsPerPage: pagination.limit,
           onPageChange: (newPage) => setCurrentPage(newPage),
         }}
       />
@@ -372,6 +401,10 @@ export default function Users() {
         onClose={() => setViewModal({ isOpen: false, user: null, loading: false })}
         user={viewModal.user}
         loading={viewModal.loading}
+        onViewAllPosts={(u) => {
+          setViewModal({ isOpen: false, user: null, loading: false });
+          navigate(`/posts?search=${encodeURIComponent(u.email || u.name || '')}`);
+        }}
         onSuspendClick={(user) => {
           setViewModal({ isOpen: false, user: null, loading: false });
           setSuspendModal({ isOpen: true, user, reason: '', loading: false });

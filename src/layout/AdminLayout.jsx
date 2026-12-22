@@ -123,7 +123,7 @@ export default function AdminLayout() {
                     actions={headerActions}
                 />
 
-                <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 w-full mx-auto">
+                <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-3 pb-6 space-y-4 w-full mx-auto">
                     <Outlet context={{ setHeaderActions, setIsCategoryDrawerOpen: null }} />
                 </main>
             </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     LayoutDashboard,
@@ -13,12 +13,22 @@ import {
 
 import { useAuth } from './../context/AuthContext';
 import { getImageUrl } from '../utils/image';
+import { postApi } from '../api/post.api';
 
 export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', setActiveItem, onLogoutClick }) {
     const navigate = useNavigate();
     const [showProfileMenu, setShowProfileMenu] = useState(false);
+    const [reportedCount, setReportedCount] = useState(0);
 
     const { user } = useAuth();
+
+    useEffect(() => {
+        postApi.getAllPosts({ tab: 'reported', limit: 1 })
+            .then((res) => {
+                setReportedCount(Number(res.data?.counts?.reported || 0));
+            })
+            .catch(() => {});
+    }, [activeItem]);
 
     const routeMap = {
         Dashboard: '/dashboard',
@@ -41,7 +51,7 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
         { name: 'Users', icon: Users, hasBadge: false },
         { name: 'Posts', icon: Tag, hasBadge: false },
         { name: 'Categories', icon: LayoutGrid, hasBadge: false },
-        { name: 'Reported Content', icon: Flag, hasBadge: true, badgeCount: 11 },
+        { name: 'Reported Content', icon: Flag, hasBadge: reportedCount > 0, badgeCount: reportedCount },
     ];
 
     return (

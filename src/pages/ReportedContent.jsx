@@ -5,54 +5,6 @@ import { useToast } from '../context/ToastContext';
 import { PostDetailsDrawer } from './posts/PostDetailsDrawer';
 import { DeleteConfirmModal } from '../components/DeleteConfirmModal';
 
-const SAMPLE_REPORTED_POSTS = [
-  {
-    id: 101,
-    title: 'Vintage Clock',
-    report_reason: 'Prohibited or illegal item',
-    reporter_name: 'Omar H.',
-    seller_name: 'Maryam F.',
-    reports_count: 3,
-    created_at: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 102,
-    title: 'Office Telephone',
-    report_reason: 'Scam or fraud',
-    reporter_name: 'Noor S.',
-    seller_name: 'Khalid R.',
-    reports_count: 2,
-    created_at: new Date(Date.now() - 2 * 86400 * 1000).toISOString(),
-  },
-  {
-    id: 103,
-    title: 'iPhone 15 Pro Max Replica',
-    report_reason: 'Misleading information',
-    reporter_name: 'Ahmed A.',
-    seller_name: 'Tariq M.',
-    reports_count: 5,
-    created_at: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 104,
-    title: 'Ergonomic Office Chair',
-    report_reason: 'Spam or duplicate listing',
-    reporter_name: 'Lina T.',
-    seller_name: 'Hassan K.',
-    reports_count: 1,
-    created_at: new Date(Date.now() - 1 * 86400 * 1000).toISOString(),
-  },
-  {
-    id: 105,
-    title: 'Designer Handbag',
-    report_reason: 'Offensive content',
-    reporter_name: 'Sara K.',
-    seller_name: 'Fatima Z.',
-    reports_count: 4,
-    created_at: new Date(Date.now() - 6 * 3600 * 1000).toISOString(),
-  },
-];
-
 export default function ReportedContent() {
   const { showToast } = useToast();
   const [posts, setPosts] = useState([]);
@@ -65,10 +17,9 @@ export default function ReportedContent() {
     setLoading(true);
     try {
       const res = await postApi.getAllPosts({ tab: 'reported', limit: 50 });
-      const fetched = res.data?.posts || [];
-      setPosts(fetched.length > 0 ? fetched : SAMPLE_REPORTED_POSTS);
+      setPosts(res.data?.posts || []);
     } catch (err) {
-      setPosts(SAMPLE_REPORTED_POSTS);
+      setPosts([]);
       showToast(err?.response?.data?.error?.message || 'Failed to load reported posts', 'error');
     } finally {
       setLoading(false);
@@ -156,9 +107,9 @@ export default function ReportedContent() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-h-[calc(100vh-260px)] overflow-y-auto overflow-x-auto">
             <table className="w-full text-left border-collapse">
-              <thead>
+              <thead className="sticky top-0 bg-[#121010] z-10">
                 <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-stone-400 font-['Jost']">
                   <th className="py-3.5 px-5 font-medium">Listing Title</th>
                   <th className="py-3.5 px-4 font-medium">Reason</th>
@@ -170,7 +121,11 @@ export default function ReportedContent() {
               </thead>
               <tbody className="divide-y divide-white/[0.06] text-[13px] font-['Jost']">
                 {posts.map((post) => (
-                  <tr key={post.id} className="hover:bg-white/[0.02] transition-colors">
+                  <tr
+                    key={post.id}
+                    onClick={() => handleViewPost(post)}
+                    className="hover:bg-white/[0.04] transition-colors cursor-pointer"
+                  >
                     <td className="py-4 px-5 text-white font-medium">
                       {post.title}
                     </td>
@@ -191,7 +146,7 @@ export default function ReportedContent() {
                     <td className="py-4 px-4 text-stone-400">
                       {formatTimeAgo(post.created_at)}
                     </td>
-                    <td className="py-4 px-5">
+                    <td className="py-4 px-5" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"

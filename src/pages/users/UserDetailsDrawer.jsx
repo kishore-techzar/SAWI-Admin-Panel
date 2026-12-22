@@ -148,7 +148,7 @@ export const UserDetailsDrawer = ({
                 <div className="flex items-center justify-between py-2.5 border-b border-white/[0.06] text-[13px] font-['Jost']">
                   <span className="text-[#8E8E93]">Location</span>
                   <span className="text-white">
-                    {user.area_name || user.emirate || '—'}
+                    {[user.address_line1, user.area_name, user.city, user.emirate].filter(Boolean).join(', ') || '—'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-2.5 border-b border-white/[0.06] text-[13px] font-['Jost']">
@@ -170,18 +170,18 @@ export const UserDetailsDrawer = ({
                   LATEST POSTS
                 </h4>
 
-                {user.latestPosts && user.latestPosts.length > 0 ? (
+                {(user.latest_posts || user.latestPosts || []).length > 0 ? (
                   <div className="divide-y divide-white/[0.06]">
-                    {user.latestPosts.map((post) => (
+                    {(user.latest_posts || user.latestPosts || []).slice(0, 3).map((post) => (
                       <div
                         key={post.id}
                         className="py-2.5 flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-[8px] bg-white/[0.06] overflow-hidden shrink-0">
-                            {post.image_url && (
+                            {(post.primary_image || post.image_url) && (
                               <img
-                                src={`${SERVER_BASE_URL}${post.image_url}`}
+                                src={`${SERVER_BASE_URL}${post.primary_image || post.image_url}`}
                                 alt={post.title}
                                 className="w-full h-full object-cover"
                               />
@@ -214,21 +214,21 @@ export const UserDetailsDrawer = ({
               <Button
                 type="button"
                 variant="secondary"
-                className="flex-1 flex items-center justify-center gap-2 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+                icon={CheckCircle}
+                className="flex-1 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
                 onClick={() => onReinstateClick(user.id)}
               >
-                <CheckCircle className="w-4 h-4" />
-                <span>Reinstate User</span>
+                Reinstate User
               </Button>
             ) : (
               <Button
                 type="button"
                 variant="secondary"
-                className="flex-1 flex items-center justify-center gap-2 border-rose-500/40 text-rose-400 hover:bg-rose-500/10"
+                icon={Ban}
+                className="flex-1 border-rose-500/40 text-rose-400 hover:bg-rose-500/10"
                 onClick={() => onSuspendClick(user)}
               >
-                <Ban className="w-4 h-4" />
-                <span>Suspend User</span>
+                Suspend User
               </Button>
             )}
 
