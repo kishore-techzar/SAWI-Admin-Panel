@@ -6,6 +6,7 @@ import {
     Tag,
     LayoutGrid,
     Flag,
+    LifeBuoy,
     LogOut,
     X,
     UserRound,
@@ -14,13 +15,17 @@ import {
 import { useAuth } from './../context/AuthContext';
 import { getImageUrl } from '../utils/image';
 import { postApi } from '../api/post.api';
+import { supportTicketApi } from '../api/supportTicket.api';
 
 export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', setActiveItem, onLogoutClick }) {
     const navigate = useNavigate();
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [reportedCount, setReportedCount] = useState(0);
+    const [pendingTicketsCount, setPendingTicketsCount] = useState(0);
 
-    const { user } = useAuth();
+    const { user, hasPermission } = useAuth();
+    const canViewTickets =
+        hasPermission('support_ticket.view') || hasPermission('support_ticket.manage');
 
     useEffect(() => {
         postApi.getAllPosts({ tab: 'reported', limit: 1 })
@@ -30,12 +35,28 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
             .catch(() => {});
     }, [activeItem]);
 
+    useEffect(() => {
+        if (!canViewTickets) return undefined;
+        let cancelled = false;
+        supportTicketApi.getTickets({ status: 'open', limit: 1 })
+            .then((res) => {
+                if (!cancelled) {
+                    setPendingTicketsCount(Number(res.data?.counts?.open || 0));
+                }
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [activeItem, canViewTickets]);
+
     const routeMap = {
         Dashboard: '/dashboard',
         Users: '/users',
         Posts: '/posts',
         Categories: '/categories',
         'Reported Content': '/reported-content',
+        'Support Tickets': '/support-tickets',
     };
 
     const handleNavClick = (name) => {
@@ -52,6 +73,14 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
         { name: 'Posts', icon: Tag, hasBadge: false },
         { name: 'Categories', icon: LayoutGrid, hasBadge: false },
         { name: 'Reported Content', icon: Flag, hasBadge: reportedCount > 0, badgeCount: reportedCount },
+        ...(canViewTickets
+            ? [{
+                name: 'Support Tickets',
+                icon: LifeBuoy,
+                hasBadge: pendingTicketsCount > 0,
+                badgeCount: pendingTicketsCount,
+            }]
+            : []),
     ];
 
     return (

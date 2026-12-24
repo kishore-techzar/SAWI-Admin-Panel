@@ -9,6 +9,7 @@ import Users from '../pages/users/Users';
 import Categories from '../pages/categories/Categories';
 import Posts from '../pages/posts/Posts';
 import ReportedContent from '../pages/ReportedContent';
+import SupportTickets from '../pages/support-tickets/SupportTickets';
 
 export const AppRoutes = () => {
     return (
@@ -26,6 +27,7 @@ export const AppRoutes = () => {
                     <Route path="/posts" element={<Posts />} />
                     <Route path="/categories" element={<Categories />} />
                     <Route path="/reported-content" element={<ReportedContent />} />
+                    <Route path="/support-tickets" element={<SupportTickets />} />
                     <Route path="/profile" element={<MyProfile />} />
                 </Route>
             </Route>

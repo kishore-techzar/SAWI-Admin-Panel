@@ -31,6 +31,10 @@ const pageMetadata = {
         title: 'Reported Content',
         description: 'Review flagged posts, reports, and moderation queue',
     },
+    '/support-tickets': {
+        title: 'Support Tickets',
+        description: 'Review and resolve support requests raised by suspended users',
+    },
     '/sold-posts': {
         title: 'Sold Posts',
         description: 'Overview of completed orders and sold listings',
@@ -66,6 +70,7 @@ export default function AdminLayout() {
             Posts: '/posts',
             Categories: '/categories',
             'Reported Content': '/reported-content',
+            'Support Tickets': '/support-tickets',
         };
 
         if (item === 'Logout') {
@@ -90,25 +95,18 @@ export default function AdminLayout() {
             <Sidebar
                 isOpen={sidebarOpen}
                 onClose={() => setSidebarOpen(false)}
-                activeItem={
-                    location.pathname === '/profile'
-                        ? ''
-                        : Object.keys({
-                            '/dashboard': 'Dashboard',
-                            '/users': 'Users',
-                            '/posts': 'Posts',
-                            '/categories': 'Categories',
-                            '/reported-content': 'Reported Content',
-                        }).includes(location.pathname)
-                            ? ({
-                                '/dashboard': 'Dashboard',
-                                '/users': 'Users',
-                                '/posts': 'Posts',
-                                '/categories': 'Categories',
-                                '/reported-content': 'Reported Content',
-                            }[location.pathname])
-                            : ''
-                }
+                activeItem={(() => {
+                    if (location.pathname === '/profile') return '';
+                    const activeRouteMap = {
+                        '/dashboard': 'Dashboard',
+                        '/users': 'Users',
+                        '/posts': 'Posts',
+                        '/categories': 'Categories',
+                        '/reported-content': 'Reported Content',
+                        '/support-tickets': 'Support Tickets',
+                    };
+                    return activeRouteMap[location.pathname] || '';
+                })()}
                 setActiveItem={handleNavSelect}
                 onLogoutClick={() => setShowLogoutModal(true)}
             />

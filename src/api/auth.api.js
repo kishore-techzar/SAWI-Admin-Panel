@@ -39,6 +39,12 @@ export const authApi = {
         return response.data;
     },
 
+    // PUT: Refresh admin access token (sliding idle session)
+    refreshToken: async () => {
+        const response = await api.post('/admin/auth/refresh');
+        return response.data;
+    },
+
     // POST: Admin Logout
     logout: async () => {
         const response = await api.post('/admin/auth/logout');

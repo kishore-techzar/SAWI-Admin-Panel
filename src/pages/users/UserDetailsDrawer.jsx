@@ -17,6 +17,7 @@ export const UserDetailsDrawer = ({
   onSuspendClick,
   onReinstateClick,
   onViewAllPosts,
+  showActions = true,
 }) => {
   if (!isOpen) return null;
 
@@ -210,26 +211,28 @@ export const UserDetailsDrawer = ({
         {/* Bottom Action Footer */}
         {user && (
           <div className="px-7 py-4 border-t border-dashed border-white/[0.12] flex items-center gap-3 shrink-0">
-            {user.status === 'suspended' ? (
-              <Button
-                type="button"
-                variant="secondary"
-                icon={CheckCircle}
-                className="flex-1 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
-                onClick={() => onReinstateClick(user.id)}
-              >
-                Reinstate User
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="secondary"
-                icon={Ban}
-                className="flex-1 border-rose-500/40 text-rose-400 hover:bg-rose-500/10"
-                onClick={() => onSuspendClick(user)}
-              >
-                Suspend User
-              </Button>
+            {showActions && (
+              user.status === 'suspended' ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  icon={CheckCircle}
+                  className="flex-1 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+                  onClick={() => onReinstateClick(user.id)}
+                >
+                  Reinstate User
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  icon={Ban}
+                  className="flex-1 border-rose-500/40 text-rose-400 hover:bg-rose-500/10"
+                  onClick={() => onSuspendClick(user)}
+                >
+                  Suspend User
+                </Button>
+              )
             )}
 
             <Button
