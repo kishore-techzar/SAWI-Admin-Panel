@@ -27,13 +27,15 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
     const canViewTickets =
         hasPermission('support_ticket.view') || hasPermission('support_ticket.manage');
 
+    // Load badge counts once when the admin panel shell mounts.
+    // Navigations no longer refetch them; real-time updates will come via socket/notifications.
     useEffect(() => {
         postApi.getAllPosts({ tab: 'reported', limit: 1 })
             .then((res) => {
                 setReportedCount(Number(res.data?.counts?.reported || 0));
             })
-            .catch(() => {});
-    }, [activeItem]);
+            .catch(() => { });
+    }, []);
 
     useEffect(() => {
         if (!canViewTickets) return undefined;
@@ -44,11 +46,11 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
                     setPendingTicketsCount(Number(res.data?.counts?.open || 0));
                 }
             })
-            .catch(() => {});
+            .catch(() => { });
         return () => {
             cancelled = true;
         };
-    }, [activeItem, canViewTickets]);
+    }, [canViewTickets]);
 
     const routeMap = {
         Dashboard: '/dashboard',
@@ -157,13 +159,9 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
 
                 <div className="relative m-5">
 
-                    {/* Profile Popup Menu */}
                     {showProfileMenu && (
                         <div className="absolute bottom-full left-0 right-0 mb-2 p-2 rounded-xl border border-[#ffffff20] bg-[#0D0C0C] shadow-xl shadow-black/40 z-[60]">
 
-
-
-                            {/* My Profile */}
                             <button
                                 type="button"
                                 onClick={() => {
@@ -179,11 +177,9 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
                         </div>
                     )}
 
-                    {/* Bottom Profile Trigger */}
                     <div className="p-2 border border-[#ffffff14] bg-[#0D0C0C] rounded-md">
                         <div className="w-full p-2 rounded-xl hover:bg-[#1a0205] transition-all flex items-center gap-3">
 
-                            {/* Profile Button */}
                             <button
                                 type="button"
                                 onClick={() => setShowProfileMenu(prev => !prev)}
@@ -215,7 +211,6 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
                                 </div>
                             </button>
 
-                            {/* Logout Button */}
                             <button
                                 type="button"
                                 onClick={onLogoutClick}

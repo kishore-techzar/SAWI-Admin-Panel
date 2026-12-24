@@ -12,15 +12,17 @@ import { TicketStatusBadge } from './TicketStatusBadge';
 import { TicketDetailsDrawer } from './TicketDetailsDrawer';
 import { UserDetailsDrawer } from '../users/UserDetailsDrawer';
 import {
-    TICKET_STATUS_OPTIONS,
+    TICKET_FILTER_OPTIONS,
     formatTicketDate,
 } from './ticketHelpers';
 
 const EMPTY_COUNTS = {
     all: 0,
     open: 0,
-    in_progress: 0,
+    viewed: 0,
     resolved: 0,
+    reinstated: 0,
+    kept_suspended: 0,
     closed: 0,
 };
 
@@ -223,7 +225,9 @@ export default function SupportTickets() {
             key: 'status',
             label: 'STATUS',
             className: 'w-[16%]',
-            render: (row) => <TicketStatusBadge status={row.status} />,
+            render: (row) => (
+                <TicketStatusBadge status={row.status} decision={row.decision} />
+            ),
         },
         {
             key: 'actions',
@@ -270,7 +274,12 @@ export default function SupportTickets() {
                     className="h-[40px] px-3.5 rounded-[10px] bg-[#121010] border border-white/[0.08] text-stone-300 text-[13px] font-['Jost'] outline-none focus:border-[#46050D] cursor-pointer"
                 >
                     <option value="all">Status: All ({counts.all})</option>
-                    {TICKET_STATUS_OPTIONS.map((option) => (
+                    {[
+                        ...TICKET_FILTER_OPTIONS,
+                        ...(counts.closed > 0
+                            ? [{ value: 'closed', label: 'Closed' }]
+                            : []),
+                    ].map((option) => (
                         <option key={option.value} value={option.value}>
                             Status: {option.label} ({counts[option.value] ?? 0})
                         </option>
