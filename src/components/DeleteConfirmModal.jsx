@@ -16,8 +16,9 @@ export const DeleteConfirmModal = ({
   onHideInstead,
   title,
   itemName = 'category',
-  itemType = 'category', // 'category' | 'subcategory' | 'user'
+  itemType = 'category', // 'category' | 'subcategory' | 'user' | 'post'
   description,
+  confirmText,
   livePostsCount = 0,
 }) => {
   const [loading, setLoading] = useState(false);
@@ -54,7 +55,7 @@ export const DeleteConfirmModal = ({
     (hasLivePosts
       ? `This ${itemType} has ${livePostsCount} active live listing${Number(livePostsCount) > 1 ? 's' : ''}. Categories with live listings cannot be deleted. You can hide this category to stop it from appearing in the marketplace feed.`
       : `This ${itemType} has no active posts. It will be safely removed from the marketplace.`);
-  const actionButtonText = `Delete ${itemType.charAt(0).toUpperCase() + itemType.slice(1)}`;
+  const actionButtonText = confirmText || `Delete ${itemType.charAt(0).toUpperCase() + itemType.slice(1)}`;
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="max-w-[420px]">
