@@ -12,6 +12,8 @@ export default function ReportedContent() {
   const [selectedPost, setSelectedPost] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [dismissTarget, setDismissTarget] = useState(null);
+  const [dismissing, setDismissing] = useState(false);
 
   const fetchReportedPosts = async () => {
     setLoading(true);
@@ -39,14 +41,19 @@ export default function ReportedContent() {
     }
   };
 
-  const handleDismiss = async (post) => {
+  const handleConfirmDismiss = async () => {
+    if (!dismissTarget) return;
+    setDismissing(true);
     try {
-      await postApi.dismissReports(post.id);
+      await postApi.dismissReports(dismissTarget.id);
       showToast('Reports dismissed', 'success');
+      setDismissTarget(null);
       setSelectedPost(null);
       fetchReportedPosts();
     } catch (err) {
       showToast(err?.response?.data?.error?.message || 'Failed to dismiss reports', 'error');
+    } finally {
+      setDismissing(false);
     }
   };
 
@@ -157,7 +164,7 @@ export default function ReportedContent() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDismiss(post)}
+                          onClick={() => setDismissTarget(post)}
                           className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-white/[0.15] text-stone-200 hover:bg-white/[0.06] text-xs font-medium cursor-pointer"
                         >
                           Dismiss
@@ -185,7 +192,7 @@ export default function ReportedContent() {
         onClose={() => setSelectedPost(null)}
         post={selectedPost}
         onRemove={(p) => setDeleteTarget(p)}
-        onDismissReports={handleDismiss}
+        onDismissReports={(p) => setDismissTarget(p)}
       />
 
       {/* Delete Confirmation Modal */}
@@ -193,9 +200,20 @@ export default function ReportedContent() {
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmRemove}
-        loading={deleting}
-        title="Remove Post"
-        message={`Are you sure you want to remove "${deleteTarget?.title}"?`}
+        itemType="post"
+        title="Delete Post?"
+        description={`Are you sure you want to delete "${deleteTarget?.title}"? This will remove the listing from the marketplace.`}
+        confirmText="Delete Post"
+      />
+
+      {/* Dismiss Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={Boolean(dismissTarget)}
+        onClose={() => setDismissTarget(null)}
+        onConfirm={handleConfirmDismiss}
+        title="Dismiss Reports?"
+        description={`Are you sure you want to dismiss ${dismissTarget?.reports_count ?? 1} report(s) for "${dismissTarget?.title}"? The post will stay live.`}
+        confirmText="Dismiss"
       />
     </div>
   );
