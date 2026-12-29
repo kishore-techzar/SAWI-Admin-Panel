@@ -16,6 +16,9 @@ import {
     FileText,
     ShieldAlert,
     Lock,
+    Send,
+    Copy,
+    Check,
 } from 'lucide-react';
 import { supportTicketApi } from '../../api/supportTicket.api';
 import { userApi } from '../../api/user.api';
@@ -28,15 +31,34 @@ import { useToast } from '../../context/ToastContext';
 import { TicketStatusBadge } from './TicketStatusBadge';
 import {
     TICKET_DECISION_LABELS,
-    TICKET_PROGRESS_OPTIONS,
     formatTicketDate,
     formatTicketDateTime,
     ticketStatusLabel,
 } from './ticketHelpers';
 
+let suspensionReasonsPromise = null;
+
+const loadSuspensionReasons = () => {
+    if (!suspensionReasonsPromise) {
+        suspensionReasonsPromise = userApi
+            .getSuspensionReasons()
+            .then((res) => {
+                if (res.success && Array.isArray(res.data)) return res.data;
+                if (res.success && Array.isArray(res.data?.reasons)) return res.data.reasons;
+                return [];
+            })
+            .catch((err) => {
+                suspensionReasonsPromise = null;
+                throw err;
+            });
+    }
+    return suspensionReasonsPromise;
+};
+
 const HISTORY_TONES = {
     created: 'bg-sky-400/10 border-sky-400/30 text-sky-300',
     status_changed: 'bg-[#EECF8F]/10 border-[#EECF8F]/30 text-[#EECF8F]',
+    viewed: 'bg-sky-400/10 border-sky-400/30 text-sky-300',
     note_added: 'bg-white/[0.05] border-white/[0.15] text-stone-300',
     resolved: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
     closed: 'bg-stone-500/15 border-stone-500/35 text-stone-300',
@@ -57,6 +79,8 @@ const describeHistoryEntry = (item) => {
             return { title: 'Ticket raised', note: item.note };
         case 'status_changed':
             return { title: `Status changed from ${from} to ${to}`, note: item.note };
+        case 'viewed':
+            return { title: 'Ticket viewed by admin', note: item.note };
         case 'note_added':
             return { title: 'Handling note added', note: item.note };
         case 'resolved':
@@ -96,27 +120,27 @@ export const TicketDetailsDrawer = ({
     const [ticket, setTicket] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [status, setStatus] = useState('');
-    const [savingStatus, setSavingStatus] = useState(false);
     const [confirmDecision, setConfirmDecision] = useState(null);
     const [keepReason, setKeepReason] = useState('');
     const [keepCustomReason, setKeepCustomReason] = useState('');
     const [suspensionReasons, setSuspensionReasons] = useState([]);
     const [deciding, setDeciding] = useState(false);
     const [activeTab, setActiveTab] = useState('details');
+    const [resendingNotice, setResendingNotice] = useState(false);
+    const [copiedEmail, setCopiedEmail] = useState(false);
 
     useEffect(() => {
-        userApi
-            .getSuspensionReasons()
-            .then((res) => {
-                if (res.success && Array.isArray(res.data)) {
-                    setSuspensionReasons(res.data);
-                } else if (res.success && Array.isArray(res.data?.reasons)) {
-                    setSuspensionReasons(res.data.reasons);
-                }
+        if (!isOpen) return undefined;
+        let cancelled = false;
+        loadSuspensionReasons()
+            .then((reasons) => {
+                if (!cancelled) setSuspensionReasons(reasons);
             })
-            .catch(() => {});
-    }, []);
+            .catch(() => { });
+        return () => {
+            cancelled = true;
+        };
+    }, [isOpen]);
 
     const loadTicket = async (id, { silent = false } = {}) => {
         if (!id) return;
@@ -129,7 +153,9 @@ export const TicketDetailsDrawer = ({
             const res = await supportTicketApi.getTicketById(id);
             const data = res.data || null;
             setTicket(data);
-            setStatus(data?.status || '');
+            if (data?.status === 'viewed') {
+                onUpdated?.();
+            }
         } catch (err) {
             const message = err.response?.data?.error?.message || 'Failed to load ticket details';
             if (silent) {
@@ -144,19 +170,15 @@ export const TicketDetailsDrawer = ({
 
     useEffect(() => {
         if (!isOpen || !ticketId) return;
-        // Loads the selected ticket and initialises the status control from the response.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setActiveTab('details');
         loadTicket(ticketId);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, ticketId]);
 
     const handleClose = () => {
-        if (deciding || savingStatus) return;
+        if (deciding) return;
         setConfirmDecision(null);
         setKeepReason('');
         setKeepCustomReason('');
-        setStatus('');
         setTicket(null);
         setError('');
         setActiveTab('details');
@@ -171,10 +193,6 @@ export const TicketDetailsDrawer = ({
     const canReinstateAccount =
         hasPermission('user.reinstate') && (ticket?.permissions?.can_reinstate ?? true);
     const accountSuspended = ticket?.user?.status === 'suspended';
-    const progressOptions =
-        !status || TICKET_PROGRESS_OPTIONS.some((option) => option.value === status)
-            ? TICKET_PROGRESS_OPTIONS
-            : [...TICKET_PROGRESS_OPTIONS, { value: status, label: ticketStatusLabel(status) }];
     const userStatusLabel = ticket?.user?.status
         ? ticket.user.status.charAt(0).toUpperCase() + ticket.user.status.slice(1)
         : 'Unknown';
@@ -187,28 +205,6 @@ export const TicketDetailsDrawer = ({
     const secondaryDateValue = isClosed
         ? ticket?.closed_at
         : ticket?.resolved_at || ticket?.updated_at;
-
-    const handleStatusChange = async (event) => {
-        const nextStatus = event.target.value;
-        if (!ticket || isClosed || !canManageTicket) return;
-        if (!nextStatus || nextStatus === ticket.status) return;
-
-        const previousStatus = ticket.status;
-        setStatus(nextStatus);
-        setSavingStatus(true);
-        try {
-            const res = await supportTicketApi.updateTicket(ticket.id, { status: nextStatus });
-            setTicket(res.data);
-            setStatus(res.data?.status || nextStatus);
-            showToast(res.message || 'Ticket status updated', 'success');
-            onUpdated?.();
-        } catch (err) {
-            setStatus(previousStatus);
-            showToast(err.response?.data?.error?.message || 'Failed to update ticket status', 'error');
-        } finally {
-            setSavingStatus(false);
-        }
-    };
 
     const closeDecisionConfirm = () => {
         if (deciding) return;
@@ -234,13 +230,12 @@ export const TicketDetailsDrawer = ({
         try {
             const res = await supportTicketApi.decideTicket(ticket.id, payload);
             setTicket(res.data);
-            setStatus(res.data?.status || 'closed');
             setConfirmDecision(null);
             setKeepReason('');
             setKeepCustomReason('');
             showToast(
                 res.message || 'Ticket decision recorded',
-                res.notice_sent === false ? 'info' : 'success'
+                res.notice_sent === false ? 'error' : 'success'
             );
             onUpdated?.();
         } catch (err) {
@@ -271,6 +266,56 @@ export const TicketDetailsDrawer = ({
     };
 
     const confirmingReinstate = confirmDecision?.decision === 'reinstate';
+    const noticeHistory = (ticket?.history || []).filter((item) =>
+        [
+            'reinstatement_notice_sent',
+            'reinstatement_notice_failed',
+            'suspension_notice_sent',
+            'suspension_notice_failed',
+        ].includes(item.action)
+    );
+    const lastNotice = noticeHistory[noticeHistory.length - 1] || null;
+    const noticeFailed = Boolean(lastNotice && lastNotice.action.endsWith('_failed'));
+    const noticeUnknown = !lastNotice;
+    const noticeNeedsAttention = noticeFailed || noticeUnknown;
+    const userEmail = ticket?.user?.email || '';
+
+    const handleResendNotice = async () => {
+        if (!ticket || resendingNotice) return;
+        setResendingNotice(true);
+        try {
+            const res = await supportTicketApi.resendNotice(ticket.id);
+            setTicket(res.data);
+            const sent = res.notice_sent !== false;
+            showToast(
+                res.message ||
+                (sent
+                    ? 'Decision email sent to the user'
+                    : 'Decision email could not be sent. Copy the email and notify the user manually'),
+                sent ? 'success' : 'error'
+            );
+            onUpdated?.();
+        } catch (err) {
+            showToast(
+                err.response?.data?.error?.message || 'Failed to resend the decision email',
+                'error'
+            );
+        } finally {
+            setResendingNotice(false);
+        }
+    };
+
+    const handleCopyEmail = async () => {
+        if (!userEmail) return;
+        try {
+            await navigator.clipboard.writeText(userEmail);
+            setCopiedEmail(true);
+            showToast(`Copied ${userEmail}`, 'success');
+            setTimeout(() => setCopiedEmail(false), 2000);
+        } catch {
+            showToast('Could not copy the email. Please copy it manually.', 'error');
+        }
+    };
 
     return (
         <>
@@ -288,9 +333,14 @@ export const TicketDetailsDrawer = ({
                                 <h2 className="text-[20px] font-medium text-white font-['Outfit'] leading-tight break-words">
                                     {ticket ? ticket.subject || 'Support ticket' : 'Ticket Details'}
                                 </h2>
-                                {ticket && <TicketStatusBadge status={ticket.status} />}
+                                {ticket && (
+                                    <TicketStatusBadge
+                                        status={ticket.status}
+                                        decision={ticket.decision}
+                                    />
+                                )}
                             </div>
-                            <p className="text-[12px] text-[#8E8E93] font-['Jost'] mt-2 truncate">
+                            <p className="text-[12px] text-[#EECF8F] font-['Jost'] mt-2 truncate">
                                 {ticket ? ticket.ticket_reference : 'Loading support ticket...'}
                             </p>
                         </div>
@@ -374,14 +424,14 @@ export const TicketDetailsDrawer = ({
                                     <section className="rounded-[12px] border border-white/[0.10] bg-white/[0.03] overflow-hidden">
                                         <div className="p-5">
                                             <SectionTitle icon={MessageSquare} title="Query description" />
-                                            <p className="text-[13px] leading-relaxed text-stone-200 font-['Jost'] whitespace-pre-wrap break-words mt-2.5">
+                                            <p className="text-[13px] leading-relaxed font-['Jost'] whitespace-pre-wrap break-words mt-2.5 text-[#EECF8F]">
                                                 {ticket.query_description || 'No description provided.'}
                                             </p>
                                         </div>
 
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 px-5 py-4 border-t border-white/[0.06] bg-black/20">
                                             <div>
-                                                <p className="text-[10px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">
+                                                <p className="text-[11px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">
                                                     Reference
                                                 </p>
                                                 <p className="text-[12px] text-stone-200 font-['Jost'] mt-1 break-all">
@@ -389,7 +439,7 @@ export const TicketDetailsDrawer = ({
                                                 </p>
                                             </div>
                                             <div>
-                                                <p className="text-[10px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">
+                                                <p className="text-[11px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">
                                                     Date raised
                                                 </p>
                                                 <p className="text-[12px] text-stone-200 font-['Jost'] mt-1">
@@ -397,7 +447,7 @@ export const TicketDetailsDrawer = ({
                                                 </p>
                                             </div>
                                             <div>
-                                                <p className="text-[10px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">
+                                                <p className="text-[11px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">
                                                     {secondaryDateLabel}
                                                 </p>
                                                 <p className="text-[12px] text-stone-200 font-['Jost'] mt-1">
@@ -406,7 +456,18 @@ export const TicketDetailsDrawer = ({
                                             </div>
                                         </div>
 
-                                        {isClosed && <ClosedSummary ticket={ticket} />}
+                                        {isClosed && (
+                                            <ClosedSummary
+                                                ticket={ticket}
+                                                canResend={canManageTicket}
+                                                noticeUnknown={noticeUnknown}
+                                                noticeNeedsAttention={noticeNeedsAttention}
+                                                resending={resendingNotice}
+                                                copied={copiedEmail}
+                                                onResend={handleResendNotice}
+                                                onCopyEmail={handleCopyEmail}
+                                            />
+                                        )}
                                     </section>
 
                                     <section>
@@ -431,7 +492,7 @@ export const TicketDetailsDrawer = ({
                                                         </div>
                                                     )}
                                                     <div className="min-w-0">
-                                                        <p className="text-[14px] text-white font-medium font-['Outfit'] truncate">
+                                                        <p className="text-[14px] text-white font-medium font-['Outfit'] truncate mb-2">
                                                             {ticket.user?.name || 'Unknown user'}
                                                         </p>
                                                         <div className="flex items-center gap-2 mt-1">
@@ -455,7 +516,7 @@ export const TicketDetailsDrawer = ({
                                                 </button>
                                             </div>
 
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3.5 pt-3.5 border-t border-white/[0.06]">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3.5 pt-4 border-t border-white/[0.06]">
                                                 <InfoRow icon={Mail} label="Email" value={ticket.user?.email} />
                                                 <InfoRow icon={Phone} label="Phone" value={ticket.user?.phone} />
                                             </div>
@@ -463,10 +524,10 @@ export const TicketDetailsDrawer = ({
                                             {(ticket.user?.suspension_reason ||
                                                 ticket.user?.suspended_at ||
                                                 accountSuspended) && (
-                                                    <div className="mt-3.5 pt-3.5 border-t border-white/[0.06]">
+                                                    <div className="mt-3.5 pt-4 border-t border-white/[0.06]">
                                                         <div className="flex items-center gap-2 mb-2">
                                                             <Ban className="w-3.5 h-3.5 text-rose-300" />
-                                                            <p className="text-[10px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">
+                                                            <p className="text-[11px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">
                                                                 Suspension reason
                                                             </p>
                                                         </div>
@@ -486,89 +547,47 @@ export const TicketDetailsDrawer = ({
 
                                     {!isClosed && (
                                         <section>
-                                            <SectionTitle icon={FileText} title="Handle query & update status" />
-                                            {canManageTicket ? (
-                                                <div className="mt-3 rounded-[12px] border border-white/[0.08] bg-white/[0.02] p-4">
-                                                    <label
-                                                        htmlFor="ticket-progress-status"
-                                                        className="block text-[12px] text-stone-200 font-['Jost'] mb-1.5"
-                                                    >
-                                                        Ticket status
-                                                    </label>
-                                                    <select
-                                                        id="ticket-progress-status"
-                                                        value={status}
-                                                        onChange={handleStatusChange}
-                                                        disabled={savingStatus}
-                                                        className="w-full h-[42px] px-3 rounded-[8px] border border-white/[0.1] bg-[#121010] text-[13px] text-stone-200 font-['Jost'] outline-none focus:border-[#EECF8F]/50 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                                                    >
-                                                        {progressOptions.map((option) => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                    <p className="text-[11px] text-[#8E8E93] font-['Jost'] mt-1.5 flex items-center gap-1.5">
-                                                        {savingStatus ? (
-                                                            <>
-                                                                <Loader2 className="w-3 h-3 animate-spin" />
-                                                                Saving status...
-                                                            </>
-                                                        ) : (
-                                                            'Status changes are saved automatically.'
-                                                        )}
-                                                    </p>
-                                                </div>
-                                            ) : (
-                                                <div className="mt-3 rounded-[12px] border border-white/[0.08] bg-white/[0.02] p-4 flex items-start gap-2.5 text-[12px] text-amber-200/85 font-['Jost']">
-                                                    <Lock className="w-4 h-4 shrink-0 mt-0.5" />
-                                                    <span>
-                                                        View-only access. Manage Support Tickets permission is required to update
-                                                        the ticket status.
-                                                    </span>
-                                                </div>
-                                            )}
-                                        </section>
-                                    )}
-
-                                    {!isClosed && (
-                                        <section>
                                             <SectionTitle icon={ShieldAlert} title="Appeal decision" />
                                             <div className="mt-3 rounded-[12px] border border-white/[0.08] bg-white/[0.02] p-4 space-y-4">
                                                 {canManageTicket ? (
                                                     <>
                                                         <p className="text-[12px] text-[#8E8E93] font-['Jost'] leading-relaxed">
-                                                            Reinstate the account to make it active again and send the reinstatement
-                                                            notice, or keep the account suspended with a reason that is emailed to
-                                                            the user. Either decision closes the ticket.
+                                                            {accountSuspended
+                                                                ? 'Reinstate the account to make it active again and send the reinstatement notice, or keep the account suspended with a reason that is emailed to the user. Either decision closes the ticket.'
+                                                                : 'This account is already active (reinstated), so its profile and listings are live again. You can still close this appeal ticket as reinstated and send the reinstatement notice.'}
                                                         </p>
 
-                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                        <div
+                                                            className={`grid grid-cols-1 gap-3 ${accountSuspended ? 'sm:grid-cols-2' : ''
+                                                                }`}
+                                                        >
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openDecisionConfirm('reinstate')}
-                                                                disabled={deciding || !canReinstateAccount || !accountSuspended}
+                                                                disabled={deciding || !canReinstateAccount}
                                                                 title={
                                                                     !canReinstateAccount
                                                                         ? 'Reinstate Users permission is required'
-                                                                        : !accountSuspended
-                                                                            ? 'This account is no longer suspended'
-                                                                            : undefined
+                                                                        : undefined
                                                                 }
                                                                 className="h-[44px] rounded-[8px] bg-emerald-600/90 hover:bg-emerald-600 border border-emerald-400/30 text-white text-[13px] font-medium font-['Outfit'] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                                                             >
                                                                 <RotateCcw className="w-4 h-4" />
-                                                                Reinstate account
+                                                                {accountSuspended
+                                                                    ? 'Reinstate account'
+                                                                    : 'Close as reinstated'}
                                                             </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => openDecisionConfirm('keep_suspended')}
-                                                                disabled={deciding}
-                                                                className="h-[44px] rounded-[8px] border border-rose-500/40 bg-rose-500/[0.06] hover:bg-rose-500/[0.14] text-rose-200 text-[13px] font-medium font-['Outfit'] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                                                            >
-                                                                <Ban className="w-4 h-4" />
-                                                                Keep suspended
-                                                            </button>
+                                                            {accountSuspended && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => openDecisionConfirm('keep_suspended')}
+                                                                    disabled={deciding}
+                                                                    className="h-[44px] rounded-[8px] border border-rose-500/40 bg-rose-500/[0.06] hover:bg-rose-500/[0.14] text-rose-200 text-[13px] font-medium font-['Outfit'] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                                                                >
+                                                                    <Ban className="w-4 h-4" />
+                                                                    Keep suspended
+                                                                </button>
+                                                            )}
                                                         </div>
 
                                                         {!canReinstateAccount && (
@@ -578,9 +597,16 @@ export const TicketDetailsDrawer = ({
                                                             </p>
                                                         )}
                                                         {!accountSuspended && (
-                                                            <p className="text-[11px] text-[#8E8E93] font-['Jost']">
-                                                                This account is currently {ticket.user?.status || 'not suspended'}; it
-                                                                cannot be reinstated again.
+                                                            <p className="text-[11px] text-emerald-300/85 font-['Jost'] flex items-start gap-1.5 leading-relaxed">
+                                                                <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                                                                <span>
+                                                                    Account status is currently{' '}
+                                                                    <span className="text-emerald-200">
+                                                                        {userStatusLabel}
+                                                                    </span>
+                                                                    . Closing as reinstated will record this appeal as
+                                                                    approved and send the reinstatement notice email.
+                                                                </span>
                                                             </p>
                                                         )}
                                                     </>
@@ -609,7 +635,7 @@ export const TicketDetailsDrawer = ({
             <Modal
                 isOpen={Boolean(confirmDecision)}
                 onClose={closeDecisionConfirm}
-                maxWidth={confirmingReinstate ? 'max-w-[430px]' : 'max-w-[425px]'}
+                maxWidth={confirmingReinstate ? 'max-w-[430px]' : 'max-w-[460px]'}
             >
                 {confirmingReinstate ? (
                     <div className="p-7 w-full flex flex-col items-center text-center">
@@ -617,12 +643,29 @@ export const TicketDetailsDrawer = ({
                             <CheckCircle2 className="w-7 h-7" />
                         </div>
                         <h3 className="text-[21px] font-medium text-white font-['Outfit'] leading-tight">
-                            Reinstate {ticket?.user?.name || 'this user'}?
+                            {accountSuspended
+                                ? `Reinstate ${ticket?.user?.name || 'this user'}?`
+                                : 'Close ticket as reinstated?'}
                         </h3>
                         <p className="text-[12px] text-[#8E8E93] font-['Jost'] leading-relaxed mt-2.5">
-                            The account will become active again, its listings will be visible, and a reinstatement
-                            notice will be emailed to the user. This ticket will be closed with the decision
-                            recorded.
+                            {accountSuspended ? (
+                                <>
+                                    The account will become active again, its listings will be visible, and a
+                                    reinstatement notice will be emailed to{' '}
+                                    <span className="text-stone-200">{userEmail || 'the user'}</span> so they know
+                                    they can sign in again. This ticket will be closed with the decision recorded. If
+                                    the email fails, you can resend it from this ticket or copy their email to notify
+                                    them manually.
+                                </>
+                            ) : (
+                                <>
+                                    This account is already active, so its profile and listings are already live. The
+                                    ticket will be closed as reinstated and a reinstatement notice will be emailed to{' '}
+                                    <span className="text-stone-200">{userEmail || 'the user'}</span> so they know
+                                    they can sign in again. If the email fails, you can resend it from this ticket or
+                                    copy their email to notify them manually.
+                                </>
+                            )}
                         </p>
                         <div className="w-full space-y-2.5 mt-6">
                             <Button
@@ -632,7 +675,11 @@ export const TicketDetailsDrawer = ({
                                 onClick={handleConfirmDecision}
                                 className="bg-emerald-600 hover:bg-emerald-500 text-white border-none"
                             >
-                                {deciding ? 'Saving decision...' : 'Confirm reinstatement'}
+                                {deciding
+                                    ? 'Saving decision...'
+                                    : accountSuspended
+                                        ? 'Confirm reinstatement'
+                                        : 'Close as reinstated'}
                             </Button>
                             <Button
                                 type="button"
@@ -648,26 +695,27 @@ export const TicketDetailsDrawer = ({
                 ) : (
                     <form
                         onSubmit={handleKeepSuspendedSubmit}
-                        className="p-8 flex flex-col items-center text-center"
+                        className="p-5 flex flex-col items-center text-center"
                     >
                         <img
                             src="/Assets/user_images/into.svg"
                             alt="Keep suspended"
-                            className="w-[62px] h-[62px] object-contain mb-3"
+                            className="w-[46px] h-[46px] object-contain mb-2"
                         />
-                        <h3 className="text-[22px] font-medium text-white font-['Outfit'] leading-tight">
+                        <h3 className="text-[18px] font-medium text-white font-['Outfit'] leading-tight">
                             Keep {ticket?.user?.name || 'this user'} suspended?
                         </h3>
-                        <p className="text-[12px] text-[#8E8E93] font-['Jost'] mt-2 mb-5 leading-relaxed">
-                            They will remain signed out and can&apos;t post, comment or message. Their live posts
-                            stay hidden. This ticket will be closed and the reason below will be emailed to the
-                            user.
+                        <p className="text-[11px] text-[#8E8E93] font-['Jost'] mt-1.5 mb-3.5 leading-relaxed">
+                            They will remain signed out and can&apos;t post, comment or message. This ticket will be
+                            closed and the reason below will be emailed to{' '}
+                            <span className="text-stone-200">{userEmail || 'the user'}</span>. If the email fails,
+                            you can resend it from this ticket or copy their email to notify them manually.
                         </p>
 
-                        <div className="w-full text-left mb-4">
+                        <div className="w-full text-left mb-3">
                             <label
                                 htmlFor="keep-suspended-reason"
-                                className="block text-[12px] text-white mb-1.5 font-['Jost']"
+                                className="block text-[11px] text-white mb-1 font-['Jost']"
                             >
                                 Reason <span className="text-rose-500">*</span>
                             </label>
@@ -676,7 +724,7 @@ export const TicketDetailsDrawer = ({
                                 required
                                 value={keepReason}
                                 onChange={(e) => setKeepReason(e.target.value)}
-                                className="w-full h-[44px] px-3 rounded-[8px] bg-white text-[#111111] text-[13px] font-['Jost'] outline-none border border-white/20 cursor-pointer"
+                                className="w-full h-[40px] px-3 rounded-[8px] bg-white text-[#111111] text-[13px] font-['Jost'] outline-none border border-white/20 cursor-pointer"
                             >
                                 <option value="">Select Reason</option>
                                 {suspensionReasons.map((reason) => (
@@ -691,7 +739,7 @@ export const TicketDetailsDrawer = ({
                         </div>
 
                         {keepReason === 'Other' && (
-                            <div className="w-full text-left mb-4">
+                            <div className="w-full text-left mb-3">
                                 <textarea
                                     rows={3}
                                     required
@@ -703,11 +751,11 @@ export const TicketDetailsDrawer = ({
                             </div>
                         )}
 
-                        <div className="w-full space-y-2.5 mt-1">
+                        <div className="w-full space-y-2 mt-0.5">
                             <Button
                                 type="submit"
                                 disabled={deciding}
-                                className="w-full h-[44px] rounded-[8px] bg-[#46050D] hover:bg-[#5E0712] text-white text-[14px] font-medium font-['Jost'] border-none"
+                                className="w-full h-[38px] rounded-[8px] bg-[#46050D] hover:bg-[#5E0712] text-white text-[13px] font-medium font-['Jost'] border-none"
                             >
                                 {deciding ? 'Saving...' : 'Keep suspended'}
                             </Button>
@@ -716,7 +764,7 @@ export const TicketDetailsDrawer = ({
                                 variant="secondary"
                                 disabled={deciding}
                                 onClick={closeDecisionConfirm}
-                                className="w-full h-[44px] rounded-[8px] bg-transparent hover:bg-white/[0.06] text-white text-[14px] font-medium font-['Jost'] border border-white"
+                                className="w-full h-[38px] rounded-[8px] bg-transparent hover:bg-white/[0.06] text-white text-[13px] font-medium font-['Jost'] border border-white"
                             >
                                 Cancel
                             </Button>
@@ -741,7 +789,7 @@ const InfoRow = ({ icon: Icon, label, value }) => (
     <div className="flex items-start gap-2.5 min-w-0">
         <Icon className="w-4 h-4 text-stone-500 shrink-0 mt-0.5" />
         <div className="min-w-0">
-            <p className="text-[10px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">{label}</p>
+            <p className="text-[11px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">{label}</p>
             <p className="text-[13px] text-stone-200 font-['Jost'] break-words mt-0.5">
                 {value || '—'}
             </p>
@@ -812,14 +860,25 @@ const HistoryTimeline = ({ history = [] }) => {
     );
 };
 
-const ClosedSummary = ({ ticket }) => {
+const ClosedSummary = ({
+    ticket,
+    canResend = false,
+    noticeUnknown = false,
+    noticeNeedsAttention = false,
+    resending = false,
+    copied = false,
+    onResend,
+    onCopyEmail,
+}) => {
     const decisionLabel =
         TICKET_DECISION_LABELS[ticket.decision] || 'Account status unchanged';
+    const isReinstated = ticket.decision === 'reinstated';
+    const userEmail = ticket.user?.email || '';
 
     return (
         <div className="px-5 py-4 border-t border-white/[0.06] bg-black/20 space-y-3">
             <div className="flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">
+                <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-[#8E8E93] font-['Jost']">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#EECF8F]" />
                     Resolution &amp; closure
                 </span>
@@ -846,13 +905,99 @@ const ClosedSummary = ({ ticket }) => {
                 )}
             </div>
             <div className="pt-3 border-t border-white/[0.06]">
-                <p className="text-[10px] uppercase tracking-wider text-[#8E8E93] font-['Jost'] mb-1.5">
+                <p className="text-[11px] uppercase tracking-wider text-[#8E8E93] font-['Jost'] mb-1.5">
                     Resolution note
                 </p>
                 <p className="text-[13px] text-stone-200 font-['Jost'] leading-relaxed whitespace-pre-wrap break-words">
                     {ticket.resolution_note || 'No resolution note recorded.'}
                 </p>
             </div>
+
+            {ticket.decision && (
+                <div
+                    className={`rounded-[10px] border p-3.5 ${noticeNeedsAttention
+                        ? 'border-amber-500/30 bg-amber-500/[0.07]'
+                        : 'border-emerald-500/20 bg-emerald-500/[0.05]'
+                        }`}
+                >
+                    <div className="flex items-start gap-2.5">
+                        {noticeNeedsAttention ? (
+                            <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                        ) : (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                            <p
+                                className={`text-[12px] font-medium font-['Outfit'] ${noticeNeedsAttention ? 'text-amber-200' : 'text-emerald-200'
+                                    }`}
+                            >
+                                {noticeNeedsAttention
+                                    ? noticeUnknown
+                                        ? 'Email delivery not confirmed'
+                                        : isReinstated
+                                            ? 'Reinstatement email not delivered'
+                                            : 'Decision email not delivered'
+                                    : isReinstated
+                                        ? 'Reinstatement notice sent'
+                                        : 'Decision email sent'}
+                            </p>
+                            <p className="text-[11px] text-[#B8B8BE] font-['Jost'] leading-relaxed mt-1 break-all">
+                                {noticeNeedsAttention ? (
+                                    <>
+                                        {noticeUnknown
+                                            ? 'No email delivery record was found, so the user may not know the decision yet.'
+                                            : `The email to ${userEmail || 'the user'} could not be sent, so they may not know the decision yet.`}{' '}
+                                        {isReinstated
+                                            ? 'The account is already active — resend the notice or copy their email and tell them they can sign in again.'
+                                            : 'Resend the email or copy their email and notify them manually.'}
+                                    </>
+                                ) : (
+                                    <>
+                                        {isReinstated
+                                            ? 'The user was told their account is active again and they can sign in.'
+                                            : 'The user was told their account remains suspended and why.'}{' '}
+                                        Sent to{' '}
+                                        <span className="text-stone-100">{userEmail || 'the user'}</span>.
+                                    </>
+                                )}
+                            </p>
+
+                            {canResend && userEmail && (
+                                <div className="flex flex-wrap items-center gap-2 mt-3">
+                                    {noticeNeedsAttention && (
+                                        <button
+                                            type="button"
+                                            onClick={onResend}
+                                            disabled={resending}
+                                            className="inline-flex items-center gap-1.5 h-[32px] px-3 rounded-[8px] border border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/25 text-[12px] text-amber-100 font-medium font-['Jost'] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            {resending ? (
+                                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                            ) : (
+                                                <Send className="w-3.5 h-3.5" />
+                                            )}
+                                            {resending ? 'Sending...' : 'Resend email'}
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={onCopyEmail}
+                                        className="inline-flex items-center gap-1.5 h-[32px] px-3 rounded-[8px] border border-white/[0.14] bg-white/[0.03] hover:bg-white/[0.08] text-[12px] text-stone-200 font-['Jost'] transition-colors cursor-pointer"
+                                    >
+                                        {copied ? (
+                                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                        ) : (
+                                            <Copy className="w-3.5 h-3.5" />
+                                        )}
+                                        {copied ? 'Copied' : 'Copy email'}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="flex items-start gap-2 pt-3 border-t border-white/[0.06] text-[11px] text-[#8E8E93] font-['Jost'] leading-relaxed">
                 <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-stone-500" />
                 <span>Closed tickets stay available for reference and cannot be edited or reopened.</span>
