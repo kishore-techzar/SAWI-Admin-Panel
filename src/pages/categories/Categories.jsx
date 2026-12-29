@@ -628,16 +628,18 @@ export default function Categories() {
                         </tbody>
                     </table>
                 </div>
-            </div>
 
-            {/* Reusable Pagination Component */}
-            <Pagination
-                currentPage={currentPage}
-                totalPages={paginationInfo.totalPages}
-                totalItems={paginationInfo.total}
-                limit={paginationInfo.limit}
-                onPageChange={(newPage) => fetchCategories(newPage)}
-            />
+                {/* Reusable Pagination Component */}
+                <div className="px-4 pb-3 pt-2 border-t border-white/[0.06]">
+                    <Pagination
+                        currentPage={currentPage}
+                        totalPages={paginationInfo.totalPages}
+                        totalItems={paginationInfo.total}
+                        limit={paginationInfo.limit}
+                        onPageChange={(newPage) => fetchCategories(newPage)}
+                    />
+                </div>
+            </div>
 
 
 
