@@ -193,11 +193,16 @@ export default function ChatThread({
 
     const handleDelete = async () => {
         setMenuOpen(false);
-        if (!window.confirm('Delete this chat for you? It reappears if a new message arrives.')) return;
+        if (
+            !window.confirm(
+                'Delete this chat for you? This removes the chat from your list and clears your chat history. If they message you again, the chat comes back with only new messages.'
+            )
+        )
+            return;
         setBusyAction('delete');
         try {
             await messageApi.deleteConversation(conversation.id);
-            showToast('Chat deleted', 'success');
+            showToast('Chat deleted and cleared for you', 'success');
             onDeleted();
         } catch (err) {
             showToast(getApiErrorMessage(err), 'error');
@@ -415,6 +420,12 @@ export default function ChatThread({
                     </div>
                     <ChevronRight className="w-4 h-4 text-stone-500 shrink-0" />
                 </div>
+                {listing.status === 'sold' && deal?.status !== 'marked_sold' && (
+                    <div className="mt-2 rounded-xl border border-rose-500/30 bg-rose-500/5 px-3 py-2 text-[11px] text-rose-200 flex items-center gap-2">
+                        <Ban className="w-3.5 h-3.5 shrink-0" />
+                        This item is sold.
+                    </div>
+                )}
             </div>
 
             {/* Deal / mark sold area */}
