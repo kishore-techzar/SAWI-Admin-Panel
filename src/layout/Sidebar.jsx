@@ -7,6 +7,7 @@ import {
     LayoutGrid,
     Flag,
     LifeBuoy,
+    MessageSquare,
     LogOut,
     X,
     UserRound,
@@ -59,6 +60,7 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
         Categories: '/categories',
         'Reported Content': '/reported-content',
         'Support Tickets': '/support-tickets',
+        Messages: '/messages',
     };
 
     const handleNavClick = (name) => {
@@ -83,6 +85,7 @@ export default function Sidebar({ isOpen, onClose, activeItem = 'Dashboard', set
                 badgeCount: pendingTicketsCount,
             }]
             : []),
+        { name: 'Messages', icon: MessageSquare, hasBadge: false },
     ];
 
     return (

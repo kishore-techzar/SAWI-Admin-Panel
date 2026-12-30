@@ -35,6 +35,10 @@ const pageMetadata = {
         title: 'Support Tickets',
         description: 'Review and resolve support requests raised by suspended users',
     },
+    '/messages': {
+        title: 'Messages Flow',
+        description: 'Reference integration of the mobile messaging, deal & review screens with live API + Socket.IO',
+    },
     '/sold-posts': {
         title: 'Sold Posts',
         description: 'Overview of completed orders and sold listings',
@@ -71,6 +75,7 @@ export default function AdminLayout() {
             Categories: '/categories',
             'Reported Content': '/reported-content',
             'Support Tickets': '/support-tickets',
+            Messages: '/messages',
         };
 
         if (item === 'Logout') {
@@ -104,6 +109,7 @@ export default function AdminLayout() {
                         '/categories': 'Categories',
                         '/reported-content': 'Reported Content',
                         '/support-tickets': 'Support Tickets',
+                        '/messages': 'Messages',
                     };
                     return activeRouteMap[location.pathname] || '';
                 })()}
