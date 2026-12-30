@@ -24,7 +24,7 @@ const ROWS = [
     },
     {
         screen: 'Mark sold (seller)',
-        rest: 'POST /conversations/:id/deal/mark-sold { final_price? }',
+        rest: 'POST /conversations/:id/deal/mark-sold { } (no final-price prompt in UI)',
         socket: 'message:new (system) · deal:updated { event: "marked_sold" }',
     },
     {

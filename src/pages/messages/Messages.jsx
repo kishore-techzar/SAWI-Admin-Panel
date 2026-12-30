@@ -784,7 +784,7 @@ export default function Messages() {
                 onRefreshToken={handleRefreshToken}
             />
 
-            <div className="grid grid-cols-1 xl:grid-cols-[330px_minmax(0,1fr)_350px] gap-4 items-start">
+            <div className="grid grid-cols-1 xl:grid-cols-[330px_minmax(0,1fr)] gap-4 items-start">
                 <ConversationList
                     conversations={conversations}
                     counts={counts}

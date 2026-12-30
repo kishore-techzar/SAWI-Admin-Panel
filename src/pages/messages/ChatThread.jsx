@@ -75,7 +75,7 @@ export default function ChatThread({
     const [reviewOpen, setReviewOpen] = useState(false);
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState('');
-    const [markSold, setMarkSold] = useState({ open: false, price: '', submitting: false });
+    const [markSold, setMarkSold] = useState({ open: false, submitting: false });
     const [profileState, setProfileState] = useState({ open: false, loading: false, data: null });
 
     const scrollRef = useRef(null);
@@ -209,14 +209,14 @@ export default function ChatThread({
     const handleMarkSold = async () => {
         setMarkSold((prev) => ({ ...prev, submitting: true }));
         try {
-            const priceValue = markSold.price.trim();
-            const payload = priceValue === '' ? {} : { final_price: Number(priceValue) };
-            const data = await messageApi.markSold(conversation.id, payload);
+            // No price prompt in the UI (matches Figma / OLX-style "mark as sold").
+            // Sending {} lets the backend default final_price to the listing price.
+            const data = await messageApi.markSold(conversation.id, {});
             showToast(
                 data.already_marked ? 'Item is already marked as sold' : 'Listing marked as sold',
                 'success'
             );
-            setMarkSold({ open: false, price: '', submitting: false });
+            setMarkSold({ open: false, submitting: false });
             onRefresh();
         } catch (err) {
             showToast(getApiErrorMessage(err), 'error');
@@ -427,9 +427,6 @@ export default function ChatThread({
                                 {isBuyer
                                     ? `${counterpart.name || 'Seller'} marked this item as sold to you.`
                                     : `You marked this item as sold to ${counterpart.name || 'buyer'}. Waiting for buyer confirmation.`}
-                                {deal.final_price != null && (
-                                    <> · Final price {formatPrice(deal.final_price, deal.currency)}</>
-                                )}
                             </span>
                         </div>
                     )}
@@ -574,7 +571,6 @@ export default function ChatThread({
                                 onClick={() =>
                                     setMarkSold({
                                         open: true,
-                                        price: String(deal?.final_price ?? listing.price ?? ''),
                                         submitting: false,
                                     })
                                 }
@@ -856,24 +852,10 @@ export default function ChatThread({
                             Listing status becomes <span className="text-rose-300">sold</span>, a system message is
                             added and the buyer gets the review prompt.
                         </p>
-                        <div>
-                            <label className="block text-[11px] text-stone-400 mb-1">
-                                Final price ({listing.currency || 'AED'})
-                            </label>
-                            <input
-                                type="number"
-                                min="0"
-                                value={markSold.price}
-                                onChange={(e) =>
-                                    setMarkSold((prev) => ({ ...prev, price: e.target.value }))
-                                }
-                                className="w-full h-10 px-3 rounded-lg bg-[#0c0c0c] border border-[#ffffff1a] text-sm text-white focus:outline-none focus:border-[#EECF8F]/50"
-                            />
-                        </div>
                         <div className="flex items-center justify-end gap-2">
                             <button
                                 type="button"
-                                onClick={() => setMarkSold({ open: false, price: '', submitting: false })}
+                                onClick={() => setMarkSold({ open: false, submitting: false })}
                                 className="h-9 px-3 rounded-lg text-xs text-stone-300 hover:text-white"
                             >
                                 Cancel
